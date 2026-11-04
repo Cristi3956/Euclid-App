@@ -1,0 +1,37 @@
+{
+  "name": "euclid-elements-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "npm run typecheck -w @euclid/math-core && tsc --noEmit",
+    "test:math": "npm run test -w @euclid/math-core",
+    "test:app": "vitest run",
+    "test": "npm run test:math && npm run test:app",
+    "coverage:math": "npm run coverage -w @euclid/math-core",
+    "coverage:app": "vitest run --coverage",
+    "coverage": "npm run coverage:math && npm run coverage:app",
+    "docs": "typedoc"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "typedoc": "^0.28.20",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

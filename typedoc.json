@@ -1,0 +1,15 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "Euclid's Elements — Interactive Proof Explorer",
+  "entryPoints": [
+    "packages/math-core/src/index.ts",
+    "src/data/index.ts",
+    "src/domain/index.ts"
+  ],
+  "out": "docs/api",
+  "excludePrivate": false,
+  "excludeInternal": false,
+  "includeVersion": true,
+  "readme": "none",
+  "tsconfig": "tsconfig.json"
+}
