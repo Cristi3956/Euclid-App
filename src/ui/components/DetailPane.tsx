@@ -1,76 +1,209 @@
-import type { WorkspaceOverview } from '../../domain';
+import type { EuclidElement } from '../../data';
+import type { DependencyGraph, WorkspaceOverview } from '../../domain';
+import { LocalDependencySvg } from './LocalDependencySvg';
 
 interface DetailPaneProps {
   /** Workspace overview provided by the Domain tier. */
   readonly overview: WorkspaceOverview;
+  /** Currently selected entry, or `null` to display the Book I Overview plate. */
+  readonly selectedElement: EuclidElement | null;
+  /** Full validated dependency graph. */
+  readonly graph: DependencyGraph;
+  /** Ordered transitive ancestors for the selected entry. */
+  readonly ancestors: readonly string[];
+  /** Ordered transitive descendants for the selected entry. */
+  readonly descendants: readonly string[];
+  /** Callback invoked when the user clicks any prerequisite or dependent link. */
+  readonly onSelectElement: (id: string) => void;
 }
+
+const KIND_LABELS: Readonly<Record<EuclidElement['kind'], string>> = {
+  definition: 'Definition',
+  postulate: 'Postulate',
+  'common-notion': 'Common Notion',
+  proposition: 'Proposition',
+};
 
 /**
  * Scrollable right-hand detail sheet rendered on a classical parchment blueprint grid.
  */
-export function DetailPane({ overview }: DetailPaneProps) {
+export function DetailPane({
+  overview,
+  selectedElement,
+  graph,
+  ancestors,
+  descendants,
+  onSelectElement,
+}: DetailPaneProps) {
+  if (!selectedElement) {
+    const postulates = overview.elements.filter((el) => el.kind === 'postulate');
+    const commonNotions = overview.elements.filter((el) => el.kind === 'common-notion');
+
+    return (
+      <main className="detail-pane">
+        <article className="blueprint-sheet">
+          <p className="blueprint-sheet__eyebrow">Plate I · Axiomatic Foundations</p>
+          <h2 className="blueprint-sheet__heading">Euclid&apos;s Elements — Book I Roots</h2>
+          <p className="blueprint-sheet__lead">
+            Before proving Proposition I.1, Euclid lays down{' '}
+            <strong>{overview.summary.byKind.definition} definitions</strong>,{' '}
+            <strong>{overview.summary.byKind.postulate} postulates</strong>, and{' '}
+            <strong>{overview.summary.byKind['common-notion']} common notions</strong>{' '}
+            connected by <strong>{overview.summary.totalDependencies} directed dependency edges</strong>{' '}
+            across <strong>{graph.layers.length} topological layers</strong>. Select any node
+            from the left tree or jump directly to a foundation below.
+          </p>
+
+          <div className="overview-metrics">
+            <div className="metric-card">
+              <span className="metric-card__value">{overview.summary.byKind.definition}</span>
+              <span className="metric-card__label">Definitions</span>
+            </div>
+            <div className="metric-card">
+              <span className="metric-card__value">{overview.summary.byKind.postulate}</span>
+              <span className="metric-card__label">Postulates</span>
+            </div>
+            <div className="metric-card">
+              <span className="metric-card__value">{overview.summary.byKind['common-notion']}</span>
+              <span className="metric-card__label">Common Notions</span>
+            </div>
+            <div className="metric-card">
+              <span className="metric-card__value">{graph.layers.length}</span>
+              <span className="metric-card__label">DAG Layers</span>
+            </div>
+          </div>
+
+          <section className="detail-section">
+            <h3 className="detail-section__heading">The Five Postulates</h3>
+            <div className="quick-grid">
+              {postulates.map((post) => (
+                <button
+                  key={post.id}
+                  type="button"
+                  className="quick-card"
+                  onClick={() => onSelectElement(post.id)}
+                >
+                  <span className="entry-code entry-code--postulate">{post.code}</span>
+                  <strong className="quick-card__title">{post.title}</strong>
+                  <span className="quick-card__text">{post.statement}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="detail-section">
+            <h3 className="detail-section__heading">The Five Common Notions</h3>
+            <div className="quick-grid">
+              {commonNotions.map((cn) => (
+                <button
+                  key={cn.id}
+                  type="button"
+                  className="quick-card"
+                  onClick={() => onSelectElement(cn.id)}
+                >
+                  <span className="entry-code entry-code--common-notion">{cn.code}</span>
+                  <strong className="quick-card__title">{cn.title}</strong>
+                  <span className="quick-card__text">{cn.statement}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        </article>
+      </main>
+    );
+  }
+
+  const depth = graph.depthById.get(selectedElement.id) ?? 0;
+  const directPrereqs = graph.prerequisites.get(selectedElement.id) ?? [];
+  const directDependents = graph.dependents.get(selectedElement.id) ?? [];
+
+  const renderChip = (id: string) => {
+    const target = graph.nodesById.get(id);
+    if (!target) return null;
+    return (
+      <button
+        key={id}
+        type="button"
+        className={`dep-chip dep-chip--${target.kind}`}
+        onClick={() => onSelectElement(id)}
+      >
+        <strong>{target.code}</strong> · {target.title}
+      </button>
+    );
+  };
+
   return (
     <main className="detail-pane">
       <article className="blueprint-sheet">
-        <p className="blueprint-sheet__eyebrow">Plate 0 · Architectural Foundation</p>
-        <h2 className="blueprint-sheet__heading">Master / Detail Proof Workspace</h2>
-        <p className="blueprint-sheet__lead">
-          This workspace pairs a directed dependency tree of Euclid&apos;s{' '}
-          <em>Elements</em> on the left with an interactive compass-and-straightedge
-          proof studio on the right. Every mathematical calculation lives inside the
-          standalone <code>{overview.summary.mathEngine}</code> package, isolated
-          from the user interface and tested independently.
-        </p>
-
-        <div className="blueprint-diagram-frame" aria-label="Blueprint construction schematic">
-          <svg viewBox="0 0 460 250" fill="none">
-            <line x1="20" y1="125" x2="440" y2="125" stroke="#1b365d" strokeWidth="1" strokeDasharray="4 4" />
-            <circle cx="180" cy="125" r="100" stroke="#1b365d" strokeWidth="1.4" />
-            <circle cx="280" cy="125" r="100" stroke="#2c4f7c" strokeWidth="1.4" strokeDasharray="5 3" />
-            <line x1="180" y1="125" x2="280" y2="125" stroke="#9b6b2f" strokeWidth="1.8" />
-            <polygon points="180,125 280,125 230,38.4" stroke="#1b365d" strokeWidth="2" fill="rgba(155, 107, 47, 0.1)" />
-            <circle cx="180" cy="125" r="3.5" fill="#1b365d" />
-            <circle cx="280" cy="125" r="3.5" fill="#1b365d" />
-            <circle cx="230" cy="38.4" r="3.5" fill="#9b6b2f" />
-            <text x="166" y="141" fill="#1b365d" fontFamily="Georgia, serif" fontSize="14">A</text>
-            <text x="286" y="141" fill="#1b365d" fontFamily="Georgia, serif" fontSize="14">B</text>
-            <text x="225" y="29" fill="#9b6b2f" fontFamily="Georgia, serif" fontSize="14">C</text>
-            <text x="230" y="242" fill="#5e4f3f" fontFamily="Georgia, serif" fontSize="12" textAnchor="middle">
-              Prop. I.1 Blueprint Preview (Interactive Canvas arrives in Wave 4)
-            </text>
-          </svg>
+        <div className="detail-eyebrow-row">
+          <span className={`entry-code entry-code--${selectedElement.kind}`}>
+            {selectedElement.code}
+          </span>
+          <span className="detail-meta-pill">{KIND_LABELS[selectedElement.kind]}</span>
+          <span className="detail-meta-pill">
+            {depth === 0 ? 'Layer 0 · Primal Root' : `Layer ${String(depth)}`}
+          </span>
         </div>
 
-        <section className="tier-grid" aria-label="Layered architecture summary">
-          <div className="tier-card">
-            <h3 className="tier-card__title">packages/math-core</h3>
-            <p className="tier-card__desc">
-              Standalone geometry, linear algebra, and complex-number engine with
-              independent tests and coverage reports.
-            </p>
-          </div>
-          <div className="tier-card">
-            <h3 className="tier-card__title">src/data</h3>
-            <p className="tier-card__desc">
-              Immutable catalog definitions, postulates, common notions, propositions,
-              and directed dependency edges.
-            </p>
-          </div>
-          <div className="tier-card">
-            <h3 className="tier-card__title">src/domain</h3>
-            <p className="tier-card__desc">
-              Pure business logic, non-throwing validation guards, graph analysis,
-              and the step-by-step proof interpreter.
-            </p>
-          </div>
-          <div className="tier-card">
-            <h3 className="tier-card__title">src/ui</h3>
-            <p className="tier-card__desc">
-              Thin React presentation layer implementing the parchment/blueprint
-              master/detail viewport layout.
-            </p>
-          </div>
+        <h2 className="blueprint-sheet__heading">{selectedElement.title}</h2>
+
+        <blockquote className="classic-statement">
+          &ldquo;{selectedElement.statement}&rdquo;
+        </blockquote>
+
+        <section className="detail-section">
+          <h3 className="detail-section__heading">Geometric Role</h3>
+          <p className="detail-body-text">{selectedElement.explanation}</p>
         </section>
+
+        <section className="detail-section">
+          <h3 className="detail-section__heading">Local Dependency Subgraph</h3>
+          <LocalDependencySvg
+            element={selectedElement}
+            graph={graph}
+            onSelect={onSelectElement}
+          />
+        </section>
+
+        <div className="relation-columns">
+          <section className="detail-section">
+            <h3 className="detail-section__heading">
+              Direct Prerequisites ({directPrereqs.length})
+            </h3>
+            {directPrereqs.length === 0 ? (
+              <p className="detail-muted">
+                Primal foundation — requires no prior entries.
+              </p>
+            ) : (
+              <div className="chip-group">{directPrereqs.map(renderChip)}</div>
+            )}
+            {ancestors.length > directPrereqs.length && (
+              <p className="detail-footnote">
+                Total transitive prerequisite chain: <strong>{ancestors.length}</strong> entries
+                (highlighted in blue on the tree).
+              </p>
+            )}
+          </section>
+
+          <section className="detail-section">
+            <h3 className="detail-section__heading">
+              Direct Dependents ({directDependents.length})
+            </h3>
+            {directDependents.length === 0 ? (
+              <p className="detail-muted">
+                No loaded entries depend on this yet. Book I propositions begin in Wave 4.
+              </p>
+            ) : (
+              <div className="chip-group">{directDependents.map(renderChip)}</div>
+            )}
+            {descendants.length > directDependents.length && (
+              <p className="detail-footnote">
+                Total downstream impact: <strong>{descendants.length}</strong> entries
+                (highlighted in brass on the tree).
+              </p>
+            )}
+          </section>
+        </div>
       </article>
     </main>
   );
