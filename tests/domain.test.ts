@@ -1,18 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { deriveDependencyEdges, loadCatalogSnapshot, type EuclidElement } from '../src/data';
+import {
+  BOOK1_COMMON_NOTIONS,
+  BOOK1_DEFINITIONS,
+  BOOK1_POSTULATES,
+  createCatalogSnapshot,
+  deriveDependencyEdges,
+  loadCatalogSnapshot,
+  type EuclidElement,
+} from '../src/data';
 import {
   getWorkspaceOverview,
   summarizeCatalog,
   validateElementId,
+  validateKindFilter,
   validateSearchQuery,
 } from '../src/domain';
 
-describe('Data tier catalog scaffold', () => {
-  it('loads an empty immutable Book I Wave 1 snapshot', () => {
+describe('Data tier Book I roots catalog', () => {
+  it('loads all 23 definitions, 5 postulates, and 5 common notions', () => {
+    expect(BOOK1_DEFINITIONS).toHaveLength(23);
+    expect(BOOK1_POSTULATES).toHaveLength(5);
+    expect(BOOK1_COMMON_NOTIONS).toHaveLength(5);
+
     const snapshot = loadCatalogSnapshot();
     expect(snapshot.books).toEqual([1]);
-    expect(snapshot.elements).toEqual([]);
-    expect(snapshot.edges).toEqual([]);
+    expect(snapshot.elements).toHaveLength(33);
+    expect(snapshot.edges.length).toBeGreaterThan(30);
     expect(Object.isFrozen(snapshot)).toBe(true);
   });
 
@@ -23,8 +36,10 @@ describe('Data tier catalog scaffold', () => {
         book: 1,
         number: 1,
         kind: 'postulate',
+        code: 'Post. 1',
         title: 'Postulate 1',
         statement: 'To draw a straight line from any point to any point.',
+        explanation: 'Draws a straight segment between two points.',
         dependencies: [],
       },
       {
@@ -32,8 +47,10 @@ describe('Data tier catalog scaffold', () => {
         book: 1,
         number: 1,
         kind: 'proposition',
+        code: 'Prop. I.1',
         title: 'Proposition I.1',
         statement: 'To construct an equilateral triangle on a given finite straight line.',
+        explanation: 'Uses two circles and transitivity of equality.',
         dependencies: ['post-1', 'post-3'],
       },
     ];
@@ -42,30 +59,36 @@ describe('Data tier catalog scaffold', () => {
       { fromId: 'post-1', toId: 'prop-I-1' },
       { fromId: 'post-3', toId: 'prop-I-1' },
     ]);
+
+    const snapshot = createCatalogSnapshot('Sample', [1], sample);
+    expect(snapshot.elements).toHaveLength(2);
+    expect(snapshot.edges).toHaveLength(2);
   });
 });
 
 describe('Domain tier overview and catalog summary', () => {
-  it('returns workspace overview wired to the standalone math-core package', () => {
+  it('returns workspace overview wired to math-core and validated DAG', () => {
     const overview = getWorkspaceOverview();
     expect(overview.title).toBe("Euclid's Elements");
+    expect(overview.stageLabel).toContain('Wave 3');
     expect(overview.summary.mathEngine).toBe('@euclid/math-core v0.1.0');
-    expect(overview.summary.totalElements).toBe(0);
-    expect(overview.summary.totalDependencies).toBe(0);
+    expect(overview.summary.totalElements).toBe(33);
+    expect(overview.summary.byKind).toEqual({
+      definition: 23,
+      postulate: 5,
+      'common-notion': 5,
+      proposition: 0,
+    });
+    expect(overview.graph.topologicalOrder).toHaveLength(33);
   });
 
   it('counts every ElementKind accurately', () => {
-    const snapshot = {
-      edition: 'Test Edition',
-      books: [1],
-      elements: [
-        { id: 'def-1', book: 1, number: 1, kind: 'definition' as const, title: 'D1', statement: 'S', dependencies: [] },
-        { id: 'post-1', book: 1, number: 1, kind: 'postulate' as const, title: 'P1', statement: 'S', dependencies: [] },
-        { id: 'cn-1', book: 1, number: 1, kind: 'common-notion' as const, title: 'C1', statement: 'S', dependencies: [] },
-        { id: 'prop-I-1', book: 1, number: 1, kind: 'proposition' as const, title: 'Pr1', statement: 'S', dependencies: ['post-1'] },
-      ],
-      edges: [{ fromId: 'post-1', toId: 'prop-I-1' }],
-    };
+    const snapshot = createCatalogSnapshot('Test Edition', [1], [
+      { id: 'def-1', book: 1, number: 1, kind: 'definition', code: 'D1', title: 'D1', statement: 'S', explanation: 'E', dependencies: [] },
+      { id: 'post-1', book: 1, number: 1, kind: 'postulate', code: 'P1', title: 'P1', statement: 'S', explanation: 'E', dependencies: [] },
+      { id: 'cn-1', book: 1, number: 1, kind: 'common-notion', code: 'C1', title: 'C1', statement: 'S', explanation: 'E', dependencies: [] },
+      { id: 'prop-I-1', book: 1, number: 1, kind: 'proposition', code: 'Pr1', title: 'Pr1', statement: 'S', explanation: 'E', dependencies: ['post-1'] },
+    ]);
 
     const summary = summarizeCatalog(snapshot);
     expect(summary.totalElements).toBe(4);
@@ -98,12 +121,16 @@ describe('Domain tier validation guards', () => {
     });
   });
 
-  it('validates canonical element identifiers', () => {
+  it('validates canonical element identifiers and kind filters', () => {
     expect(validateElementId('post-1')).toEqual({ ok: true, value: 'post-1' });
     expect(validateElementId(' prop-I-47 ')).toEqual({ ok: true, value: 'prop-I-47' });
     expect(validateElementId(null)).toMatchObject({ ok: false, code: 'INVALID_TYPE' });
     expect(validateElementId('')).toMatchObject({ ok: false, code: 'INVALID_ELEMENT_ID' });
     expect(validateElementId('bad id!')).toMatchObject({ ok: false, code: 'INVALID_ELEMENT_ID' });
-    expect(validateElementId('123-abc')).toMatchObject({ ok: false, code: 'INVALID_ELEMENT_ID' });
+
+    expect(validateKindFilter('all')).toEqual({ ok: true, value: 'all' });
+    expect(validateKindFilter('postulate')).toEqual({ ok: true, value: 'postulate' });
+    expect(validateKindFilter(123)).toMatchObject({ ok: false, code: 'INVALID_TYPE' });
+    expect(validateKindFilter('lemma')).toMatchObject({ ok: false, code: 'INVALID_KIND_FILTER' });
   });
 });

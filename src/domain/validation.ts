@@ -1,3 +1,5 @@
+import type { ElementKind, EuclidElement } from '../data';
+
 /**
  * Non-throwing validation primitives shared across the Domain tier.
  * Returning structured {@link ValidationResult} values guarantees user input
@@ -25,8 +27,19 @@ export interface ValidationFailure {
 /** Union representing the outcome of any safe validation check. */
 export type ValidationResult<T> = ValidationSuccess<T> | ValidationFailure;
 
+/** Filter value accepted by the master catalog view. */
+export type KindFilter = 'all' | ElementKind;
+
 /** Pattern matching canonical Euclidean element identifiers (e.g., `post-1`, `prop-I-1`). */
 const ELEMENT_ID_PATTERN = /^[a-z]+(?:-[A-Za-z0-9]+)+$/;
+
+/** Set of valid {@link ElementKind} literals. */
+const VALID_KINDS: ReadonlySet<string> = new Set<ElementKind>([
+  'definition',
+  'postulate',
+  'common-notion',
+  'proposition',
+]);
 
 /**
  * Creates a successful {@link ValidationResult}.
@@ -92,4 +105,103 @@ export function validateElementId(rawId: unknown): ValidationResult<string> {
     );
   }
   return ok(trimmed);
+}
+
+/**
+ * Validates a category filter literal (`'all'` or an {@link ElementKind}).
+ *
+ * @param rawFilter - Candidate filter value from UI or external input.
+ * @returns Validated {@link KindFilter} or a structured failure.
+ */
+export function validateKindFilter(rawFilter: unknown): ValidationResult<KindFilter> {
+  if (typeof rawFilter !== 'string') {
+    return fail('INVALID_TYPE', 'Kind filter must be a string.');
+  }
+  if (rawFilter === 'all' || VALID_KINDS.has(rawFilter)) {
+    return ok(rawFilter as KindFilter);
+  }
+  return fail(
+    'INVALID_KIND_FILTER',
+    `Unsupported kind filter "${rawFilter}". Expected "all", "definition", "postulate", "common-notion", or "proposition".`,
+  );
+}
+
+/**
+ * Performs comprehensive integrity validation on a list of catalog elements:
+ * valid IDs, unique IDs, positive integer `book`/`number`, known `kind`,
+ * non-empty `code`/`title`/`statement`/`explanation`, no self-dependencies,
+ * no duplicate dependencies, and no dangling dependency references.
+ *
+ * @param elements - Candidate catalog entries.
+ * @returns Validated frozen array of elements or the first structural error encountered.
+ */
+export function validateCatalogElements(
+  elements: readonly EuclidElement[],
+): ValidationResult<readonly EuclidElement[]> {
+  const seenIds = new Set<string>();
+
+  for (const element of elements) {
+    const idCheck = validateElementId(element.id);
+    if (!idCheck.ok) {
+      return idCheck;
+    }
+    if (seenIds.has(element.id)) {
+      return fail('DUPLICATE_ID', `Duplicate element identifier "${element.id}".`);
+    }
+    if (!VALID_KINDS.has(element.kind)) {
+      return fail(
+        'INVALID_KIND',
+        `Element "${element.id}" has invalid kind "${String(element.kind)}".`,
+      );
+    }
+    if (!Number.isInteger(element.book) || element.book < 1) {
+      return fail(
+        'INVALID_BOOK',
+        `Element "${element.id}" must have a positive integer book number.`,
+      );
+    }
+    if (!Number.isInteger(element.number) || element.number < 1) {
+      return fail(
+        'INVALID_NUMBER',
+        `Element "${element.id}" must have a positive integer entry number.`,
+      );
+    }
+    if (element.code.trim().length === 0 || element.title.trim().length === 0) {
+      return fail(
+        'EMPTY_METADATA',
+        `Element "${element.id}" must have a non-empty code and title.`,
+      );
+    }
+    if (element.statement.trim().length === 0 || element.explanation.trim().length === 0) {
+      return fail(
+        'EMPTY_TEXT',
+        `Element "${element.id}" must have a non-empty statement and explanation.`,
+      );
+    }
+    seenIds.add(element.id);
+  }
+
+  for (const element of elements) {
+    const depSet = new Set<string>();
+    for (const depId of element.dependencies) {
+      if (depId === element.id) {
+        return fail('SELF_DEPENDENCY', `Element "${element.id}" cannot depend on itself.`);
+      }
+      if (depSet.has(depId)) {
+        return fail(
+          'DUPLICATE_DEPENDENCY',
+          `Element "${element.id}" lists duplicate dependency "${depId}".`,
+        );
+      }
+      if (!seenIds.has(depId)) {
+        return fail(
+          'MISSING_DEPENDENCY',
+          `Element "${element.id}" depends on unknown entry "${depId}".`,
+        );
+      }
+      depSet.add(depId);
+    }
+  }
+
+  return ok(Object.freeze([...elements]));
 }

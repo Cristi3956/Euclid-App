@@ -1,5 +1,6 @@
 import { MATH_CORE_INFO } from '@euclid/math-core';
-import { loadCatalogSnapshot, type CatalogSnapshot, type ElementKind } from '../data';
+import { loadCatalogSnapshot, type CatalogSnapshot, type ElementKind, type EuclidElement } from '../data';
+import { buildDependencyGraph, type DependencyGraph } from './dag';
 
 /** Summary counts displayed in the master column sub-footer and status bar. */
 export interface CatalogSummary {
@@ -15,7 +16,7 @@ export interface CatalogSummary {
   readonly mathEngine: string;
 }
 
-/** High-level metadata exposed to the presentation tier. */
+/** High-level workspace model exposed to the presentation tier. */
 export interface WorkspaceOverview {
   /** Application title displayed in the viewport header. */
   readonly title: string;
@@ -25,6 +26,10 @@ export interface WorkspaceOverview {
   readonly stageLabel: string;
   /** Current catalog summary derived from the Data tier. */
   readonly summary: CatalogSummary;
+  /** Ordered list of catalog entries. */
+  readonly elements: readonly EuclidElement[];
+  /** Validated dependency DAG built from `elements`. */
+  readonly graph: DependencyGraph;
 }
 
 /**
@@ -55,16 +60,24 @@ export function summarizeCatalog(snapshot: CatalogSnapshot): CatalogSummary {
 }
 
 /**
- * Builds the initial overview model consumed by the Wave 1 presentation shell.
+ * Builds the validated workspace overview model consumed by the presentation tier.
  *
- * @returns Immutable {@link WorkspaceOverview} object.
+ * @returns Immutable {@link WorkspaceOverview} containing catalog summary and DAG.
+ * @throws {Error} Never expected for the built-in catalog; guards against corrupted static data.
  */
 export function getWorkspaceOverview(): WorkspaceOverview {
   const snapshot = loadCatalogSnapshot();
+  const graphResult = buildDependencyGraph(snapshot.elements);
+  if (!graphResult.ok) {
+    throw new Error(`Invalid built-in Euclid catalog: ${graphResult.message}`);
+  }
+
   return Object.freeze({
     title: "Euclid's Elements",
     subtitle: 'Interactive Geometric Proof Explorer · Book I',
-    stageLabel: 'Wave 1 · Architecture & Blueprint Shell',
+    stageLabel: 'Wave 3 · Book I Roots & Dependency DAG',
     summary: summarizeCatalog(snapshot),
+    elements: snapshot.elements,
+    graph: graphResult.value,
   });
 }
