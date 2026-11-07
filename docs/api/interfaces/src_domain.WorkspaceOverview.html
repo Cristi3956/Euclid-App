@@ -12,11 +12,11 @@
 <li><a href="" aria-current="page">WorkspaceOverview</a></li></ul>
 <h1>Interface WorkspaceOverview</h1></div>
 <section class="tsd-panel tsd-comment">
-<div class="tsd-comment tsd-typography"><p>High-level metadata exposed to the presentation tier.</p>
+<div class="tsd-comment tsd-typography"><p>High-level workspace model exposed to the presentation tier.</p>
 </div></section>
-<div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">WorkspaceOverview</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#stagelabel">stageLabel</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#subtitle">subtitle</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#summary">summary</a><span class="tsd-signature-symbol">:</span> <a href="src_domain.CatalogSummary.html" class="tsd-signature-type tsd-kind-interface">CatalogSummary</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#title">title</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
+<div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">WorkspaceOverview</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#elements">elements</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-keyword">readonly</span> <a href="src_data.EuclidElement.html" class="tsd-signature-type tsd-kind-interface">EuclidElement</a><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#graph">graph</a><span class="tsd-signature-symbol">:</span> <a href="src_domain.DependencyGraph.html" class="tsd-signature-type tsd-kind-interface">DependencyGraph</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#stagelabel">stageLabel</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#subtitle">subtitle</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#summary">summary</a><span class="tsd-signature-symbol">:</span> <a href="src_domain.CatalogSummary.html" class="tsd-signature-type tsd-kind-interface">CatalogSummary</a><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#title">title</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/076b080f22750f2d9b82460f7aebdd9976199266/src/domain/app-info.ts#L19">src/domain/app-info.ts:19</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/a0fcfb923224ac3293af8874d322907475f1955c/src/domain/app-info.ts#L20">src/domain/app-info.ts:20</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -24,7 +24,9 @@
 <div class="tsd-accordion-details">
 <section class="tsd-index-section">
 <h3 class="tsd-index-heading tsd-anchor-link" id="properties">Properties<a href="#properties" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
-<div class="tsd-index-list"><a href="#stagelabel" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>stage<wbr/>Label</span></a>
+<div class="tsd-index-list"><a href="#elements" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>elements</span></a>
+<a href="#graph" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>graph</span></a>
+<a href="#stagelabel" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>stage<wbr/>Label</span></a>
 <a href="#subtitle" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>subtitle</span></a>
 <a href="#summary" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>summary</span></a>
 <a href="#title" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>title</span></a>
@@ -33,33 +35,47 @@
 <h2 class="tsd-anchor-link" id="properties-1">Properties<a href="#properties-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
 <section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="elements"><code class="tsd-tag">Readonly</code><span>elements</span><a href="#elements" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">elements</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-keyword">readonly</span> <a href="src_data.EuclidElement.html" class="tsd-signature-type tsd-kind-interface">EuclidElement</a><span class="tsd-signature-symbol">[]</span></div>
+<div class="tsd-comment tsd-typography"><p>Ordered list of catalog entries.</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/a0fcfb923224ac3293af8874d322907475f1955c/src/domain/app-info.ts#L30">src/domain/app-info.ts:30</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="graph"><code class="tsd-tag">Readonly</code><span>graph</span><a href="#graph" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">graph</span><span class="tsd-signature-symbol">:</span> <a href="src_domain.DependencyGraph.html" class="tsd-signature-type tsd-kind-interface">DependencyGraph</a></div>
+<div class="tsd-comment tsd-typography"><p>Validated dependency DAG built from <code>elements</code>.</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/a0fcfb923224ac3293af8874d322907475f1955c/src/domain/app-info.ts#L32">src/domain/app-info.ts:32</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="stagelabel"><code class="tsd-tag">Readonly</code><span>stage<wbr/>Label</span><a href="#stagelabel" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">stageLabel</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 <div class="tsd-comment tsd-typography"><p>Active build wave label.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/076b080f22750f2d9b82460f7aebdd9976199266/src/domain/app-info.ts#L25">src/domain/app-info.ts:25</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/a0fcfb923224ac3293af8874d322907475f1955c/src/domain/app-info.ts#L26">src/domain/app-info.ts:26</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="subtitle"><code class="tsd-tag">Readonly</code><span>subtitle</span><a href="#subtitle" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">subtitle</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 <div class="tsd-comment tsd-typography"><p>Subtitle displayed beneath the main title.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/076b080f22750f2d9b82460f7aebdd9976199266/src/domain/app-info.ts#L23">src/domain/app-info.ts:23</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/a0fcfb923224ac3293af8874d322907475f1955c/src/domain/app-info.ts#L24">src/domain/app-info.ts:24</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="summary"><code class="tsd-tag">Readonly</code><span>summary</span><a href="#summary" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">summary</span><span class="tsd-signature-symbol">:</span> <a href="src_domain.CatalogSummary.html" class="tsd-signature-type tsd-kind-interface">CatalogSummary</a></div>
 <div class="tsd-comment tsd-typography"><p>Current catalog summary derived from the Data tier.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/076b080f22750f2d9b82460f7aebdd9976199266/src/domain/app-info.ts#L27">src/domain/app-info.ts:27</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/a0fcfb923224ac3293af8874d322907475f1955c/src/domain/app-info.ts#L28">src/domain/app-info.ts:28</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="title"><code class="tsd-tag">Readonly</code><span>title</span><a href="#title" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">title</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div>
 <div class="tsd-comment tsd-typography"><p>Application title displayed in the viewport header.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/076b080f22750f2d9b82460f7aebdd9976199266/src/domain/app-info.ts#L21">src/domain/app-info.ts:21</a></li></ul></aside></section></section></details></div>
+<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/a0fcfb923224ac3293af8874d322907475f1955c/src/domain/app-info.ts#L22">src/domain/app-info.ts:22</a></li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
@@ -77,7 +93,7 @@
 <h3>On This Page</h3></summary>
 <div class="tsd-accordion-details">
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Properties</summary>
-<div><a href="#stagelabel"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>stage<wbr/>Label</span></a><a href="#subtitle"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>subtitle</span></a><a href="#summary"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>summary</span></a><a href="#title"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>title</span></a></div></details></div></details></div>
+<div><a href="#elements"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>elements</span></a><a href="#graph"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>graph</span></a><a href="#stagelabel"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>stage<wbr/>Label</span></a><a href="#subtitle"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>subtitle</span></a><a href="#summary"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>summary</span></a><a href="#title"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>title</span></a></div></details></div></details></div>
 <div class="site-menu">
 <nav class="tsd-navigation"><a href="../index.html">Euclid&#39;s Elements — Interactive Proof Explorer - v0.1.0</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
