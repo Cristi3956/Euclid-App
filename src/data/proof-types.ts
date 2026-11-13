@@ -261,8 +261,8 @@ export type ProofVerification =
 export interface ProofScript {
   /** Corresponding proposition ID (e.g., `prop-I-1`). */
   readonly propositionId: string;
-  /** Whether the proposition constructs an object (`Q.E.F.`) or proves a claim (`Q.E.D.`). */
-  readonly goalType: 'construction' | 'theorem';
+  /** Whether the script is a construction (`Q.E.F.`), theorem (`Q.E.D.`), or visual illustration. */
+  readonly goalType: 'construction' | 'theorem' | 'illustration';
   /** Given inputs stated at the start of the proof. */
   readonly given: string;
   /** Target construction or conclusion to demonstrate. */
@@ -273,8 +273,8 @@ export interface ProofScript {
   readonly steps: readonly ProofStep[];
   /** Concise classical English proof summary. */
   readonly summaryProof: string;
-  /** Traditional closing tag. */
-  readonly qed: 'Q.E.F.' | 'Q.E.D.';
+  /** Traditional closing tag or illustration badge. */
+  readonly qed: 'Q.E.F.' | 'Q.E.D.' | 'Illustrated';
   /** Optional IDs of initial points that users can drag interactively on the canvas. */
   readonly draggablePointIds?: readonly string[];
   /** Optional live geometric invariants checked numerically against the active scene. */

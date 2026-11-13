@@ -96,7 +96,11 @@ export function ProofPlayer({ script, graph, onSelectElement }: ProofPlayerProps
         </div>
         <div className="proof-meta-box">
           <span className="proof-meta-box__label">
-            {script.goalType === 'construction' ? 'To Construct' : 'To Prove'}
+            {script.goalType === 'construction'
+              ? 'To Construct'
+              : script.goalType === 'illustration'
+                ? 'Geometric Interpretation'
+                : 'To Prove'}
           </span>
           <span className="proof-meta-box__text">{script.toProve}</span>
         </div>
@@ -291,7 +295,9 @@ export function ProofPlayer({ script, graph, onSelectElement }: ProofPlayerProps
 
       <div className="proof-summary-box">
         <div className="proof-summary-box__header">
-          <span>Classical Proof Summary</span>
+          <span>
+            {script.goalType === 'illustration' ? 'Geometric Commentary' : 'Classical Proof Summary'}
+          </span>
           <span className="qed-seal">{script.qed}</span>
         </div>
         <p className="detail-body-text">{script.summaryProof}</p>

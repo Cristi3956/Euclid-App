@@ -31,7 +31,7 @@ import {
 
 describe('Proof scripts integration (Propositions I.1–I.15)', () => {
   it('provides an executable script for every proposition I.1–I.15', () => {
-    expect(getProofScript('def-1')).toBeNull();
+    expect(getProofScript('unknown-entry')).toBeNull();
     for (const prop of BOOK1_PROPOSITIONS_1_15) {
       const script = getProofScript(prop.id);
       expect(script).not.toBeNull();

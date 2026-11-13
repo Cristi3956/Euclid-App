@@ -1,3 +1,8 @@
+import {
+  BOOK1_COMMON_NOTION_VISUALS,
+  BOOK1_DEFINITION_VISUALS,
+  BOOK1_POSTULATE_VISUALS,
+} from './foundations-visuals';
 import { BOOK1_PROOFS_1_15 } from './proofs-1-15';
 import { BOOK1_PROOFS_16_26 } from './proofs-16-26';
 import { BOOK1_PROOFS_27_34 } from './proofs-27-34';
@@ -80,12 +85,21 @@ Object.assign(MERGED_PROOFS, BOOK1_PROOFS_16_26, BOOK1_PROOFS_27_34, BOOK1_PROOF
 /** Complete immutable registry of executable proof scripts for Book I Propositions I.1–I.48. */
 export const ALL_BOOK1_PROOFS: Readonly<Record<string, ProofScript>> = Object.freeze(MERGED_PROOFS);
 
+/** Complete immutable registry of visual scripts across ALL 81 Book I entries (roots + props). */
+export const ALL_BOOK1_VISUALS: Readonly<Record<string, ProofScript>> = Object.freeze({
+  ...BOOK1_DEFINITION_VISUALS,
+  ...BOOK1_POSTULATE_VISUALS,
+  ...BOOK1_COMMON_NOTION_VISUALS,
+  ...ALL_BOOK1_PROOFS,
+});
+
 /**
- * Retrieves the executable proof script for any Book I entry ID, or `null` for roots.
+ * Retrieves the interactive geometric script for any Book I entry ID
+ * (definition, postulate, common notion, or proposition), or `null` if unknown.
  *
- * @param id - Entry identifier (for example `prop-I-47`).
+ * @param id - Entry identifier (for example `def-15`, `post-5`, `cn-1`, or `prop-I-47`).
  * @returns Immutable {@link ProofScript} or `null`.
  */
 export function getProofScript(id: string): ProofScript | null {
-  return ALL_BOOK1_PROOFS[id] ?? null;
+  return ALL_BOOK1_VISUALS[id] ?? null;
 }
