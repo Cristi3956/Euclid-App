@@ -17,7 +17,7 @@ relationships across Euclid's Elements.</p>
 </div></section>
 <div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">DependencyGraph</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#dependents">dependents</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">ReadonlyMap</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-keyword">readonly</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#depthbyid">depthById</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">ReadonlyMap</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#layers">layers</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-keyword">readonly</span> (<span class="tsd-signature-keyword">readonly</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span>)<span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#nodesbyid">nodesById</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">ReadonlyMap</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <a href="src_data.EuclidElement.html" class="tsd-signature-type tsd-kind-interface">EuclidElement</a><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#prerequisites">prerequisites</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">ReadonlyMap</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-keyword">readonly</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#topologicalorder">topologicalOrder</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-keyword">readonly</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/458bfb39b6142f1b21873f1c760593406e4b7cdb/src/domain/dag.ts#L17">src/domain/dag.ts:17</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/386a8f050598655b60b223aac534a52a1df79968/src/domain/dag.ts#L17">src/domain/dag.ts:17</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -41,42 +41,42 @@ relationships across Euclid's Elements.</p>
 <div class="tsd-comment tsd-typography"><p>Direct dependents for each element id (<code>id -&gt; dependent ids</code>).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/458bfb39b6142f1b21873f1c760593406e4b7cdb/src/domain/dag.ts#L23">src/domain/dag.ts:23</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/386a8f050598655b60b223aac534a52a1df79968/src/domain/dag.ts#L23">src/domain/dag.ts:23</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="depthbyid"><code class="tsd-tag">Readonly</code><span>depth<wbr/>By<wbr/>Id</span><a href="#depthbyid" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">depthById</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">ReadonlyMap</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">&gt;</span></div>
 <div class="tsd-comment tsd-typography"><p>Longest-path depth from a root node (roots sit at layer <code>0</code>).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/458bfb39b6142f1b21873f1c760593406e4b7cdb/src/domain/dag.ts#L27">src/domain/dag.ts:27</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/386a8f050598655b60b223aac534a52a1df79968/src/domain/dag.ts#L27">src/domain/dag.ts:27</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="layers"><code class="tsd-tag">Readonly</code><span>layers</span><a href="#layers" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">layers</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-keyword">readonly</span> (<span class="tsd-signature-keyword">readonly</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span>)<span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>Node IDs grouped into ordered topological layers (<code>layers[depth]</code>).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/458bfb39b6142f1b21873f1c760593406e4b7cdb/src/domain/dag.ts#L29">src/domain/dag.ts:29</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/386a8f050598655b60b223aac534a52a1df79968/src/domain/dag.ts#L29">src/domain/dag.ts:29</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="nodesbyid"><code class="tsd-tag">Readonly</code><span>nodes<wbr/>By<wbr/>Id</span><a href="#nodesbyid" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">nodesById</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">ReadonlyMap</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <a href="src_data.EuclidElement.html" class="tsd-signature-type tsd-kind-interface">EuclidElement</a><span class="tsd-signature-symbol">&gt;</span></div>
 <div class="tsd-comment tsd-typography"><p>Fast lookup map from element identifier to entry record.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/458bfb39b6142f1b21873f1c760593406e4b7cdb/src/domain/dag.ts#L19">src/domain/dag.ts:19</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/386a8f050598655b60b223aac534a52a1df79968/src/domain/dag.ts#L19">src/domain/dag.ts:19</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="prerequisites"><code class="tsd-tag">Readonly</code><span>prerequisites</span><a href="#prerequisites" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">prerequisites</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">ReadonlyMap</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-keyword">readonly</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">&gt;</span></div>
 <div class="tsd-comment tsd-typography"><p>Direct prerequisites for each element id (<code>id -&gt; prerequisite ids</code>).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/458bfb39b6142f1b21873f1c760593406e4b7cdb/src/domain/dag.ts#L21">src/domain/dag.ts:21</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/386a8f050598655b60b223aac534a52a1df79968/src/domain/dag.ts#L21">src/domain/dag.ts:21</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="topologicalorder"><code class="tsd-tag">Readonly</code><span>topological<wbr/>Order</span><a href="#topologicalorder" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">topologicalOrder</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-keyword">readonly</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span></div>
 <div class="tsd-comment tsd-typography"><p>Valid topological ordering where every prerequisite precedes its dependents.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/458bfb39b6142f1b21873f1c760593406e4b7cdb/src/domain/dag.ts#L25">src/domain/dag.ts:25</a></li></ul></aside></section></section></details></div>
+<li>Defined in <a href="https://github.com/Cristi3956/Euclid-App/blob/386a8f050598655b60b223aac534a52a1df79968/src/domain/dag.ts#L25">src/domain/dag.ts:25</a></li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
