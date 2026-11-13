@@ -1,16 +1,18 @@
 import { BOOK1_COMMON_NOTIONS } from './book1/common-notions';
 import { BOOK1_DEFINITIONS } from './book1/definitions';
 import { BOOK1_POSTULATES } from './book1/postulates';
+import { BOOK1_PROPOSITIONS_1_15 } from './book1/propositions-1-15';
 import type { CatalogSnapshot, DependencyEdge, EuclidElement } from './types';
 
 /**
- * Combined Wave 3 Book I roots catalog: 23 Definitions, 5 Postulates, and 5 Common Notions.
- * Book I Propositions I.1–I.48 are introduced progressively starting in Wave 4.
+ * Combined Wave 4 Book I catalog:
+ * 23 Definitions + 5 Postulates + 5 Common Notions + Propositions I.1–I.15 (48 entries).
  */
-const BOOK1_ROOT_ELEMENTS: readonly EuclidElement[] = Object.freeze([
+const BOOK1_ELEMENTS: readonly EuclidElement[] = Object.freeze([
   ...BOOK1_DEFINITIONS,
   ...BOOK1_POSTULATES,
   ...BOOK1_COMMON_NOTIONS,
+  ...BOOK1_PROPOSITIONS_1_15,
 ]);
 
 /**
@@ -54,14 +56,14 @@ export function createCatalogSnapshot(
 }
 
 /**
- * Returns an immutable snapshot of the loaded Euclid catalog (Book I roots in Wave 3).
+ * Returns an immutable snapshot of the loaded Euclid catalog (Book I roots + I.1–I.15).
  *
  * @returns Current {@link CatalogSnapshot} for Book I.
  */
 export function loadCatalogSnapshot(): CatalogSnapshot {
   return createCatalogSnapshot(
-    'Book I Roots · Defs, Postulates & Common Notions',
+    'Book I · Foundations & Props. I.1–I.15',
     [1],
-    BOOK1_ROOT_ELEMENTS,
+    BOOK1_ELEMENTS,
   );
 }
