@@ -1,7 +1,7 @@
 import type { ProofScript } from '../proof-types';
 
 /**
- * Executable compass-and-straightedge proof scripts for Book I Propositions I.1â€“I.15.
+ * Executable compass-and-straightedge proof scripts for Book I Propositions I.1–I.15.
  * Every step runs through `@euclid/math-core` via the Domain proof interpreter.
  */
 const PROOFS_1_15: Record<string, ProofScript> = {
@@ -9,11 +9,11 @@ const PROOFS_1_15: Record<string, ProofScript> = {
     propositionId: 'prop-I-1',
     goalType: 'construction',
     given: 'Finite straight segment AB.',
-    toProve: 'Construct an equilateral triangle â–³ABC on base AB.',
+    toProve: 'Construct an equilateral triangle △ABC on base AB.',
     viewport: { minX: -3.2, maxX: 5.2, minY: -2.8, maxY: 3.1 },
     qed: 'Q.E.F.',
     summaryProof:
-      'Describe circle BCD centered at A with radius AB, and circle ACE centered at B with radius BA. Let C be an upper intersection point. Join AC and BC. Since A is the center of BCD, AC = AB; since B is the center of ACE, BC = AB. By Common Notion 1, AC = BC, so â–³ABC is equilateral.',
+      'Describe circle BCD centered at A with radius AB, and circle ACE centered at B with radius BA. Let C be an upper intersection point. Join AC and BC. Since A is the center of BCD, AC = AB; since B is the center of ACE, BC = AB. By Common Notion 1, AC = BC, so △ABC is equilateral.',
     steps: [
       {
         number: 1,
@@ -31,7 +31,7 @@ const PROOFS_1_15: Record<string, ProofScript> = {
         number: 2,
         title: 'Circle centered at A through B',
         pseudocode: 'c1 := circle(center: A, through: B)',
-        justification: 'Postulate 3 Â· Def. I.15',
+        justification: 'Postulate 3 · Def. I.15',
         citedIds: ['post-3', 'def-15'],
         actions: [{ kind: 'circle-from-points', id: 'c1', center: 'A', boundary: 'B', style: 'construction' }],
       },
@@ -39,7 +39,7 @@ const PROOFS_1_15: Record<string, ProofScript> = {
         number: 3,
         title: 'Circle centered at B through A',
         pseudocode: 'c2 := circle(center: B, through: A)',
-        justification: 'Postulate 3 Â· Def. I.15',
+        justification: 'Postulate 3 · Def. I.15',
         citedIds: ['post-3', 'def-15'],
         actions: [{ kind: 'circle-from-points', id: 'c2', center: 'B', boundary: 'A', style: 'construction' }],
       },
@@ -66,8 +66,8 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       {
         number: 6,
         title: 'Conclude equilateral equality',
-        pseudocode: 'ASSERT |AC| = |AB| âˆ§ |BC| = |AB| â‡’ |AC| = |BC|',
-        justification: 'Def. I.15 Â· C.N. 1 Â· Def. I.20',
+        pseudocode: 'ASSERT |AC| = |AB| ∧ |BC| = |AB| ⇒ |AC| = |BC|',
+        justification: 'Def. I.15 · C.N. 1 · Def. I.20',
         citedIds: ['def-15', 'cn-1', 'def-20'],
         actions: [
           { kind: 'tick-segment', id: 'tAB', from: 'A', to: 'B', ticks: 1 },
@@ -86,7 +86,7 @@ const PROOFS_1_15: Record<string, ProofScript> = {
     viewport: { minX: -2.4, maxX: 5.8, minY: -2.5, maxY: 4.9 },
     qed: 'Q.E.F.',
     summaryProof:
-      'Join AB and construct equilateral â–³DAB on AB (Prop. I.1). Extend DA and DB to rays. Draw circle centered at B with radius BC meeting ray DB at G, then draw circle centered at D with radius DG meeting ray DA at L. Since DL = DG and DA = DB, Common Notion 3 yields AL = BG = BC.',
+      'Join AB and construct equilateral △DAB on AB (Prop. I.1). Extend DA and DB to rays. Draw circle centered at B with radius BC meeting ray DB at G, then draw circle centered at D with radius DG meeting ray DA at L. Since DL = DG and DA = DB, Common Notion 3 yields AL = BG = BC.',
     steps: [
       {
         number: 1,
@@ -103,9 +103,9 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       },
       {
         number: 2,
-        title: 'Join AB and erect equilateral â–³DAB',
+        title: 'Join AB and erect equilateral △DAB',
         pseudocode: 'DRAW segment(A, B); D := equilateralApex(A, B)',
-        justification: 'Postulate 1 Â· Prop. I.1',
+        justification: 'Postulate 1 · Prop. I.1',
         citedIds: ['post-1', 'prop-I-1'],
         actions: [
           { kind: 'segment', id: 'AB', from: 'A', to: 'B', style: 'auxiliary' },
@@ -132,7 +132,7 @@ const PROOFS_1_15: Record<string, ProofScript> = {
         number: 4,
         title: 'Circle at B with radius BC meets ray DB at G',
         pseudocode: 'cB := circle(B, |BC|); G := lowerHit(rayDB, cB)',
-        justification: 'Postulate 3 Â· Def. I.15',
+        justification: 'Postulate 3 · Def. I.15',
         citedIds: ['post-3', 'def-15'],
         actions: [
           { kind: 'circle-from-points', id: 'cB', center: 'B', boundary: 'C', style: 'construction' },
@@ -143,7 +143,7 @@ const PROOFS_1_15: Record<string, ProofScript> = {
         number: 5,
         title: 'Circle at D with radius DG meets ray DA at L',
         pseudocode: 'cD := circle(D, |DG|); L := lowerHit(rayDA, cD)',
-        justification: 'Postulate 3 Â· Def. I.15',
+        justification: 'Postulate 3 · Def. I.15',
         citedIds: ['post-3', 'def-15'],
         actions: [
           { kind: 'circle-from-points', id: 'cD', center: 'D', boundary: 'G', style: 'construction' },
@@ -153,8 +153,8 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       {
         number: 6,
         title: 'Conclude AL = BC',
-        pseudocode: 'ASSERT |DL| - |DA| = |DG| - |DB| â‡’ |AL| = |BG| = |BC|',
-        justification: 'C.N. 3 Â· C.N. 1',
+        pseudocode: 'ASSERT |DL| - |DA| = |DG| - |DB| ⇒ |AL| = |BG| = |BC|',
+        justification: 'C.N. 3 · C.N. 1',
         citedIds: ['cn-3', 'cn-1'],
         actions: [
           { kind: 'segment', id: 'AL', from: 'A', to: 'L', style: 'highlight' },
@@ -205,7 +205,7 @@ const PROOFS_1_15: Record<string, ProofScript> = {
         number: 3,
         title: 'Draw circle centered at A through D',
         pseudocode: 'cA := circle(center: A, through: D)',
-        justification: 'Postulate 3 Â· Def. I.15',
+        justification: 'Postulate 3 · Def. I.15',
         citedIds: ['post-3', 'def-15'],
         actions: [
           { kind: 'line', id: 'lineAB', p1: 'A', p2: 'B', style: 'dashed' },
@@ -226,8 +226,8 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       {
         number: 5,
         title: 'Conclude |AE| = |PQ|',
-        pseudocode: 'ASSERT |AE| = |AD| âˆ§ |AD| = |PQ| â‡’ |AE| = |PQ|',
-        justification: 'Def. I.15 Â· C.N. 1',
+        pseudocode: 'ASSERT |AE| = |AD| ∧ |AD| = |PQ| ⇒ |AE| = |PQ|',
+        justification: 'Def. I.15 · C.N. 1',
         citedIds: ['def-15', 'cn-1'],
         actions: [
           { kind: 'tick-segment', id: 'tC', from: 'C1', to: 'C2', ticks: 1 },
@@ -241,17 +241,17 @@ const PROOFS_1_15: Record<string, ProofScript> = {
   'prop-I-4': {
     propositionId: 'prop-I-4',
     goalType: 'theorem',
-    given: 'â–³ABC and â–³DEF with AB = DE, AC = DF, and âˆ BAC = âˆ EDF.',
-    toProve: 'BC = EF, âˆ ABC = âˆ DEF, âˆ ACB = âˆ DFE, and â–³ABC â‰… â–³DEF.',
+    given: '△ABC and △DEF with AB = DE, AC = DF, and ∠BAC = ∠EDF.',
+    toProve: 'BC = EF, ∠ABC = ∠DEF, ∠ACB = ∠DFE, and △ABC ≅ △DEF.',
     viewport: { minX: -0.9, maxX: 8.6, minY: -0.9, maxY: 3.4 },
     qed: 'Q.E.D.',
     summaryProof:
-      'Apply â–³ABC onto â–³DEF so A falls on D and ray AB aligns with ray DE. Because AB = DE, B coincides with E. Because âˆ BAC = âˆ EDF, ray AC aligns with ray DF; since AC = DF, C coincides with F. Thus BC coincides with EF, so the triangles and all corresponding parts coincide and are equal (C.N. 4).',
+      'Apply △ABC onto △DEF so A falls on D and ray AB aligns with ray DE. Because AB = DE, B coincides with E. Because ∠BAC = ∠EDF, ray AC aligns with ray DF; since AC = DF, C coincides with F. Thus BC coincides with EF, so the triangles and all corresponding parts coincide and are equal (C.N. 4).',
     steps: [
       {
         number: 1,
-        title: 'Given â–³ABC and congruent copy â–³DEF',
-        pseudocode: 'GIVEN â–³ABC; CONSTRUCT rigid copy â–³DEF = translate(â–³ABC, dx: 4.5)',
+        title: 'Given △ABC and congruent copy △DEF',
+        pseudocode: 'GIVEN △ABC; CONSTRUCT rigid copy △DEF = translate(△ABC, dx: 4.5)',
         justification: 'Given SAS hypotheses',
         citedIds: ['cn-4'],
         actions: [
@@ -274,7 +274,7 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       {
         number: 2,
         title: 'Mark equal sides and included angle',
-        pseudocode: 'GIVEN |AB| = |DE|, |AC| = |DF|, âˆ BAC = âˆ EDF',
+        pseudocode: 'GIVEN |AB| = |DE|, |AC| = |DF|, ∠BAC = ∠EDF',
         justification: 'Hypothesis',
         citedIds: ['cn-4'],
         actions: [
@@ -288,8 +288,8 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       },
       {
         number: 3,
-        title: 'Superpose Aâ†’D, Bâ†’E, and Câ†’F',
-        pseudocode: 'SUPERPOSE(â–³ABC â†’ â–³DEF) â‡’ bases & remaining angles coincide',
+        title: 'Superpose A→D, B→E, and C→F',
+        pseudocode: 'SUPERPOSE(△ABC → △DEF) ⇒ bases & remaining angles coincide',
         justification: 'Common Notion 4',
         citedIds: ['cn-4'],
         actions: [
@@ -305,17 +305,17 @@ const PROOFS_1_15: Record<string, ProofScript> = {
   'prop-I-5': {
     propositionId: 'prop-I-5',
     goalType: 'theorem',
-    given: 'Isosceles triangle â–³ABC with AB = AC.',
-    toProve: 'Base angles satisfy âˆ ABC = âˆ ACB.',
+    given: 'Isosceles triangle △ABC with AB = AC.',
+    toProve: 'Base angles satisfy ∠ABC = ∠ACB.',
     viewport: { minX: -1.4, maxX: 5.4, minY: -2.0, maxY: 3.4 },
     qed: 'Q.E.D.',
     summaryProof:
-      'Extend AB and AC to D and E, pick F on BD, and cut off AG = AF on CE (Prop. I.3). Join FC and GB. By SAS (I.4), â–³AFC â‰… â–³AGB, giving FC = GB and âˆ AFC = âˆ AGB. Then BF = CG implies â–³BFC â‰… â–³CGB (I.4). Subtracting equal angles via Common Notion 3 leaves âˆ ABC = âˆ ACB.',
+      'Extend AB and AC to D and E, pick F on BD, and cut off AG = AF on CE (Prop. I.3). Join FC and GB. By SAS (I.4), △AFC ≅ △AGB, giving FC = GB and ∠AFC = ∠AGB. Then BF = CG implies △BFC ≅ △CGB (I.4). Subtracting equal angles via Common Notion 3 leaves ∠ABC = ∠ACB.',
     steps: [
       {
         number: 1,
-        title: 'Given isosceles â–³ABC',
-        pseudocode: 'GIVEN â–³ABC with |AB| = |AC|',
+        title: 'Given isosceles △ABC',
+        pseudocode: 'GIVEN △ABC with |AB| = |AC|',
         justification: 'Def. I.20',
         citedIds: ['def-20'],
         actions: [
@@ -333,8 +333,8 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       {
         number: 2,
         title: 'Extend legs equally to F and G',
-        pseudocode: 'EXTEND AB â†’ F, AC â†’ G with |BF| = |CG| = 1.6',
-        justification: 'Postulate 2 Â· Prop. I.3',
+        pseudocode: 'EXTEND AB → F, AC → G with |BF| = |CG| = 1.6',
+        justification: 'Postulate 2 · Prop. I.3',
         citedIds: ['post-2', 'prop-I-3'],
         actions: [
           { kind: 'extend-segment', id: 'F', label: 'F', from: 'A', to: 'B', distance: 1.6 },
@@ -359,8 +359,8 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       {
         number: 4,
         title: 'Apply SAS twice and subtract angles',
-        pseudocode: 'â–³AFC â‰… â–³AGB âˆ§ â–³BFC â‰… â–³CGB â‡’ âˆ ABC = âˆ ACB',
-        justification: 'Prop. I.4 Â· C.N. 3',
+        pseudocode: '△AFC ≅ △AGB ∧ △BFC ≅ △CGB ⇒ ∠ABC = ∠ACB',
+        justification: 'Prop. I.4 · C.N. 3',
         citedIds: ['prop-I-4', 'cn-3'],
         actions: [
           { kind: 'angle-mark', id: 'angB', a: 'A', vertex: 'B', b: 'C', tint: 'gold', radius: 0.5 },
@@ -373,17 +373,17 @@ const PROOFS_1_15: Record<string, ProofScript> = {
   'prop-I-6': {
     propositionId: 'prop-I-6',
     goalType: 'theorem',
-    given: 'Triangle â–³ABC with âˆ ABC = âˆ ACB.',
+    given: 'Triangle △ABC with ∠ABC = ∠ACB.',
     toProve: 'AB = AC (by contradiction).',
     viewport: { minX: -0.9, maxX: 5.0, minY: -0.9, maxY: 3.5 },
     qed: 'Q.E.D.',
     summaryProof:
-      'Suppose AB â‰  AC; without loss of generality let AB > AC. Cut off BD = AC on AB (Prop. I.3) and join DC. Then â–³DBC â‰… â–³ACB by SAS (Prop. I.4), implying a part equals the whole â€” contradicting Common Notion 5. Hence AB = AC.',
+      'Suppose AB ≠ AC; without loss of generality let AB > AC. Cut off BD = AC on AB (Prop. I.3) and join DC. Then △DBC ≅ △ACB by SAS (Prop. I.4), implying a part equals the whole — contradicting Common Notion 5. Hence AB = AC.',
     steps: [
       {
         number: 1,
-        title: 'Given â–³ABC with equal base angles',
-        pseudocode: 'GIVEN â–³ABC with âˆ ABC = âˆ ACB',
+        title: 'Given △ABC with equal base angles',
+        pseudocode: 'GIVEN △ABC with ∠ABC = ∠ACB',
         justification: 'Hypothesis',
         citedIds: ['def-19'],
         actions: [
@@ -401,7 +401,7 @@ const PROOFS_1_15: Record<string, ProofScript> = {
         number: 2,
         title: 'Assume AB > AC and cut BD = AC',
         pseudocode: 'ASSUME |AB| > |AC|; CUT D on AB with |BD| = |AC|; DRAW segment(D, C)',
-        justification: 'Prop. I.3 Â· Postulate 1',
+        justification: 'Prop. I.3 · Postulate 1',
         citedIds: ['prop-I-3', 'post-1'],
         actions: [
           { kind: 'point-on-segment', id: 'D', label: 'D', from: 'B', to: 'A', t: 0.62 },
@@ -412,8 +412,8 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       {
         number: 3,
         title: 'Derive contradiction and conclude AB = AC',
-        pseudocode: 'â–³DBC â‰… â–³ACB violates C.N. 5 â‡’ |AB| = |AC|',
-        justification: 'Prop. I.4 Â· C.N. 5',
+        pseudocode: '△DBC ≅ △ACB violates C.N. 5 ⇒ |AB| = |AC|',
+        justification: 'Prop. I.4 · C.N. 5',
         citedIds: ['prop-I-4', 'cn-5'],
         actions: [
           { kind: 'tick-segment', id: 'tAB', from: 'A', to: 'B', ticks: 1 },
@@ -427,11 +427,11 @@ const PROOFS_1_15: Record<string, ProofScript> = {
     propositionId: 'prop-I-7',
     goalType: 'theorem',
     given: 'Base AB and two distinct points C, D on the same side with AC = AD and BC = BD.',
-    toProve: 'Contradiction â€” therefore D cannot be distinct from C.',
+    toProve: 'Contradiction — therefore D cannot be distinct from C.',
     viewport: { minX: -0.9, maxX: 5.2, minY: -0.8, maxY: 3.6 },
     qed: 'Q.E.D.',
     summaryProof:
-      'Join CD. Since AC = AD, Prop. I.5 gives âˆ ACD = âˆ ADC. Thus âˆ ACD > âˆ DCB. Since BC = BD, Prop. I.5 also gives âˆ BCD = âˆ BDC, yet âˆ BDC > âˆ ADC â€” a contradiction. Hence C and D must coincide.',
+      'Join CD. Since AC = AD, Prop. I.5 gives ∠ACD = ∠ADC. Thus ∠ACD > ∠DCB. Since BC = BD, Prop. I.5 also gives ∠BCD = ∠BDC, yet ∠BDC > ∠ADC — a contradiction. Hence C and D must coincide.',
     steps: [
       {
         number: 1,
@@ -454,8 +454,8 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       {
         number: 2,
         title: 'Join CD and compare isosceles base angles',
-        pseudocode: 'DRAW segment(C, D); APPLY Prop. I.5 on â–³ACD and â–³BCD',
-        justification: 'Postulate 1 Â· Prop. I.5',
+        pseudocode: 'DRAW segment(C, D); APPLY Prop. I.5 on △ACD and △BCD',
+        justification: 'Postulate 1 · Prop. I.5',
         citedIds: ['post-1', 'prop-I-5'],
         actions: [
           { kind: 'segment', id: 'CD', from: 'C', to: 'D', style: 'highlight' },
@@ -466,7 +466,7 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       {
         number: 3,
         title: 'Contradiction via Common Notion 5',
-        pseudocode: 'âˆ BCD > âˆ BDC âˆ§ âˆ BCD = âˆ BDC â‡’ CONTRADICTION',
+        pseudocode: '∠BCD > ∠BDC ∧ ∠BCD = ∠BDC ⇒ CONTRADICTION',
         justification: 'Common Notion 5',
         citedIds: ['cn-5'],
         actions: [{ kind: 'note', id: 'qed-note' }],
@@ -477,12 +477,12 @@ const PROOFS_1_15: Record<string, ProofScript> = {
   'prop-I-8': {
     propositionId: 'prop-I-8',
     goalType: 'theorem',
-    given: 'â–³ABC and â–³DEF with AB = DE, AC = DF, and BC = EF.',
-    toProve: 'âˆ BAC = âˆ EDF (SSS congruence).',
+    given: '△ABC and △DEF with AB = DE, AC = DF, and BC = EF.',
+    toProve: '∠BAC = ∠EDF (SSS congruence).',
     viewport: { minX: -0.9, maxX: 8.6, minY: -0.9, maxY: 3.4 },
     qed: 'Q.E.D.',
     summaryProof:
-      'Superpose base BC onto EF. If vertex A fell on any point G distinct from D on the same side, two different triangles would sit on the same base with matching side lengths â€” contradicting Prop. I.7. Therefore A coincides with D, and âˆ BAC = âˆ EDF (C.N. 4).',
+      'Superpose base BC onto EF. If vertex A fell on any point G distinct from D on the same side, two different triangles would sit on the same base with matching side lengths — contradicting Prop. I.7. Therefore A coincides with D, and ∠BAC = ∠EDF (C.N. 4).',
     steps: [
       {
         number: 1,
@@ -516,8 +516,8 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       {
         number: 2,
         title: 'Apex must coincide by uniqueness',
-        pseudocode: 'SUPERPOSE(BC â†’ EF) â‡’ A = D by Prop. I.7',
-        justification: 'Prop. I.7 Â· C.N. 4',
+        pseudocode: 'SUPERPOSE(BC → EF) ⇒ A = D by Prop. I.7',
+        justification: 'Prop. I.7 · C.N. 4',
         citedIds: ['prop-I-7', 'cn-4'],
         actions: [
           { kind: 'angle-mark', id: 'angA', a: 'B', vertex: 'A', b: 'C', tint: 'gold', radius: 0.52 },
@@ -530,17 +530,17 @@ const PROOFS_1_15: Record<string, ProofScript> = {
   'prop-I-9': {
     propositionId: 'prop-I-9',
     goalType: 'construction',
-    given: 'Rectilinear angle âˆ BAC.',
-    toProve: 'Construct ray AF dividing âˆ BAC into two equal angles.',
+    given: 'Rectilinear angle ∠BAC.',
+    toProve: 'Construct ray AF dividing ∠BAC into two equal angles.',
     viewport: { minX: -1.1, maxX: 5.4, minY: -0.9, maxY: 3.4 },
     qed: 'Q.E.F.',
     summaryProof:
-      'Pick D on AB and cut AE = AD on AC (Prop. I.3). Join DE and build equilateral â–³DEF on the far side (Prop. I.1). Join AF. By SSS (Prop. I.8), â–³ADF â‰… â–³AEF, hence âˆ DAF = âˆ EAF.',
+      'Pick D on AB and cut AE = AD on AC (Prop. I.3). Join DE and build equilateral △DEF on the far side (Prop. I.1). Join AF. By SSS (Prop. I.8), △ADF ≅ △AEF, hence ∠DAF = ∠EAF.',
     steps: [
       {
         number: 1,
-        title: 'Given angle âˆ BAC',
-        pseudocode: 'GIVEN rays AB, AC forming âˆ BAC',
+        title: 'Given angle ∠BAC',
+        pseudocode: 'GIVEN rays AB, AC forming ∠BAC',
         justification: 'Def. I.9',
         citedIds: ['def-9'],
         actions: [
@@ -555,7 +555,7 @@ const PROOFS_1_15: Record<string, ProofScript> = {
         number: 2,
         title: 'Cut equal points D on AB and E on AC',
         pseudocode: 'cA := circle(A, r=2.0); D := hit(AB, cA); E := hit(AC, cA)',
-        justification: 'Postulate 3 Â· Prop. I.3',
+        justification: 'Postulate 3 · Prop. I.3',
         citedIds: ['post-3', 'prop-I-3'],
         actions: [
           { kind: 'line', id: 'lAB', p1: 'A', p2: 'B', style: 'dashed' },
@@ -569,7 +569,7 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       },
       {
         number: 3,
-        title: 'Construct equilateral â–³DEF on DE',
+        title: 'Construct equilateral △DEF on DE',
         pseudocode: 'F := outerIntersection(circle(D, E), circle(E, D))',
         justification: 'Prop. I.1',
         citedIds: ['prop-I-1'],
@@ -584,9 +584,9 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       },
       {
         number: 4,
-        title: 'Join AF to bisect âˆ BAC',
-        pseudocode: 'DRAW segment(A, F); ASSERT â–³ADF â‰… â–³AEF â‡’ âˆ BAF = âˆ CAF',
-        justification: 'Postulate 1 Â· Prop. I.8',
+        title: 'Join AF to bisect ∠BAC',
+        pseudocode: 'DRAW segment(A, F); ASSERT △ADF ≅ △AEF ⇒ ∠BAF = ∠CAF',
+        justification: 'Postulate 1 · Prop. I.8',
         citedIds: ['post-1', 'prop-I-8'],
         actions: [
           { kind: 'segment', id: 'AF', from: 'A', to: 'F', style: 'highlight' },
@@ -605,7 +605,7 @@ const PROOFS_1_15: Record<string, ProofScript> = {
     viewport: { minX: -2.2, maxX: 5.2, minY: -2.1, maxY: 3.1 },
     qed: 'Q.E.F.',
     summaryProof:
-      'Build equilateral â–³ABC on AB (Prop. I.1). Bisect âˆ ACB with line CD meeting AB at D (Prop. I.9). Since AC = BC, CD is common, and âˆ ACD = âˆ BCD, SAS (Prop. I.4) proves AD = DB.',
+      'Build equilateral △ABC on AB (Prop. I.1). Bisect ∠ACB with line CD meeting AB at D (Prop. I.9). Since AC = BC, CD is common, and ∠ACD = ∠BCD, SAS (Prop. I.4) proves AD = DB.',
     steps: [
       {
         number: 1,
@@ -621,7 +621,7 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       },
       {
         number: 2,
-        title: 'Erect equilateral â–³ABC on AB',
+        title: 'Erect equilateral △ABC on AB',
         pseudocode: 'C := upperIntersection(circle(A, B), circle(B, A))',
         justification: 'Prop. I.1',
         citedIds: ['prop-I-1'],
@@ -635,9 +635,9 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       },
       {
         number: 3,
-        title: 'Bisect âˆ ACB to find midpoint D',
-        pseudocode: 'D := intersect(bisector(âˆ ACB), AB)',
-        justification: 'Prop. I.9 Â· Prop. I.4',
+        title: 'Bisect ∠ACB to find midpoint D',
+        pseudocode: 'D := intersect(bisector(∠ACB), AB)',
+        justification: 'Prop. I.9 · Prop. I.4',
         citedIds: ['prop-I-9', 'prop-I-4'],
         actions: [
           { kind: 'midpoint', id: 'D', label: 'D', from: 'A', to: 'B' },
@@ -659,12 +659,12 @@ const PROOFS_1_15: Record<string, ProofScript> = {
     viewport: { minX: -1.4, maxX: 5.4, minY: -1.8, maxY: 3.1 },
     qed: 'Q.E.F.',
     summaryProof:
-      'Choose D on AC and cut CE = CD on CB (Prop. I.3). Construct equilateral â–³DFE on DE (Prop. I.1) and join CF. By SSS (Prop. I.8), â–³DCF â‰… â–³ECF, so âˆ DCF = âˆ ECF; by Def. I.10 both are right angles.',
+      'Choose D on AC and cut CE = CD on CB (Prop. I.3). Construct equilateral △DFE on DE (Prop. I.1) and join CF. By SSS (Prop. I.8), △DCF ≅ △ECF, so ∠DCF = ∠ECF; by Def. I.10 both are right angles.',
     steps: [
       {
         number: 1,
         title: 'Given line AB and point C on it',
-        pseudocode: 'GIVEN line AB, point C âˆˆ AB',
+        pseudocode: 'GIVEN line AB, point C ∈ AB',
         justification: 'Given inputs',
         citedIds: ['def-4'],
         actions: [
@@ -679,7 +679,7 @@ const PROOFS_1_15: Record<string, ProofScript> = {
         number: 2,
         title: 'Mark symmetric points D and E around C',
         pseudocode: 'D := pointOn(CA); cC := circle(C, D); E := rightHit(AB, cC)',
-        justification: 'Postulate 3 Â· Prop. I.3',
+        justification: 'Postulate 3 · Prop. I.3',
         citedIds: ['post-3', 'prop-I-3'],
         actions: [
           { kind: 'define-point', id: 'D', label: 'D', x: 0.7, y: 0 },
@@ -691,7 +691,7 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       },
       {
         number: 3,
-        title: 'Build equilateral â–³DFE on DE',
+        title: 'Build equilateral △DFE on DE',
         pseudocode: 'F := upperIntersection(circle(D, E), circle(E, D))',
         justification: 'Prop. I.1',
         citedIds: ['prop-I-1'],
@@ -706,8 +706,8 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       {
         number: 4,
         title: 'Join CF perpendicular to AB',
-        pseudocode: 'DRAW segment(C, F); ASSERT âˆ DCF = âˆ ECF = 90Â°',
-        justification: 'Postulate 1 Â· Prop. I.8 Â· Def. I.10',
+        pseudocode: 'DRAW segment(C, F); ASSERT ∠DCF = ∠ECF = 90°',
+        justification: 'Postulate 1 · Prop. I.8 · Def. I.10',
         citedIds: ['post-1', 'prop-I-8', 'def-10'],
         actions: [
           { kind: 'segment', id: 'CF', from: 'C', to: 'F', style: 'highlight' },
@@ -726,12 +726,12 @@ const PROOFS_1_15: Record<string, ProofScript> = {
     viewport: { minX: -1.4, maxX: 5.4, minY: -2.2, maxY: 3.1 },
     qed: 'Q.E.F.',
     summaryProof:
-      'Choose point D on the opposite side of AB and draw circle centered at C through D, intersecting AB at E and G. Bisect segment EG at H (Prop. I.10) and join CH. By SSS (Prop. I.8), â–³CEH â‰… â–³CGH, so âˆ CHE = âˆ CHG are right angles.',
+      'Choose point D on the opposite side of AB and draw circle centered at C through D, intersecting AB at E and G. Bisect segment EG at H (Prop. I.10) and join CH. By SSS (Prop. I.8), △CEH ≅ △CGH, so ∠CHE = ∠CHG are right angles.',
     steps: [
       {
         number: 1,
         title: 'Given line AB and external point C',
-        pseudocode: 'GIVEN line AB, point C âˆ‰ AB',
+        pseudocode: 'GIVEN line AB, point C ∉ AB',
         justification: 'Given inputs',
         citedIds: ['def-4'],
         actions: [
@@ -746,7 +746,7 @@ const PROOFS_1_15: Record<string, ProofScript> = {
         number: 2,
         title: 'Draw circle from C intersecting AB at E and G',
         pseudocode: 'cC := circle(C, D); E, G := hits(lAB, cC)',
-        justification: 'Postulate 3 Â· Def. I.15',
+        justification: 'Postulate 3 · Def. I.15',
         citedIds: ['post-3', 'def-15'],
         actions: [
           { kind: 'define-point', id: 'D', label: 'D', x: 2, y: -0.55 },
@@ -772,8 +772,8 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       {
         number: 4,
         title: 'Drop perpendicular CH',
-        pseudocode: 'DRAW segment(C, H); ASSERT âˆ CHE = âˆ CHG = 90Â°',
-        justification: 'Postulate 1 Â· Prop. I.8 Â· Def. I.10',
+        pseudocode: 'DRAW segment(C, H); ASSERT ∠CHE = ∠CHG = 90°',
+        justification: 'Postulate 1 · Prop. I.8 · Def. I.10',
         citedIds: ['post-1', 'prop-I-8', 'def-10'],
         actions: [
           { kind: 'segment', id: 'CH', from: 'C', to: 'H', style: 'highlight' },
@@ -787,16 +787,16 @@ const PROOFS_1_15: Record<string, ProofScript> = {
     propositionId: 'prop-I-13',
     goalType: 'theorem',
     given: 'Straight line DC standing on straight line AB at point C.',
-    toProve: 'âˆ DCA + âˆ DCB = 2 right angles.',
+    toProve: '∠DCA + ∠DCB = 2 right angles.',
     viewport: { minX: -0.8, maxX: 5.2, minY: -0.7, maxY: 3.0 },
     qed: 'Q.E.D.',
     summaryProof:
-      'If âˆ DCA = âˆ DCB, both are right angles by Def. I.10. Otherwise erect CE perpendicular to AB at C (Prop. I.11). Then âˆ ECA + âˆ ECB = 2 right angles, and shifting the shared slice âˆ DCE preserves the exact total by Common Notions 1 and 2.',
+      'If ∠DCA = ∠DCB, both are right angles by Def. I.10. Otherwise erect CE perpendicular to AB at C (Prop. I.11). Then ∠ECA + ∠ECB = 2 right angles, and shifting the shared slice ∠DCE preserves the exact total by Common Notions 1 and 2.',
     steps: [
       {
         number: 1,
         title: 'Given ray CD standing on line AB',
-        pseudocode: 'GIVEN line AB, C âˆˆ AB, ray CD',
+        pseudocode: 'GIVEN line AB, C ∈ AB, ray CD',
         justification: 'Given adjacent angles',
         citedIds: ['def-4', 'def-9'],
         actions: [
@@ -811,8 +811,8 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       {
         number: 2,
         title: 'Erect perpendicular CE at C',
-        pseudocode: 'ERECT CE âŠ¥ AB at C',
-        justification: 'Prop. I.11 Â· Def. I.10',
+        pseudocode: 'ERECT CE ⊥ AB at C',
+        justification: 'Prop. I.11 · Def. I.10',
         citedIds: ['prop-I-11', 'def-10'],
         actions: [
           { kind: 'define-point', id: 'E', label: 'E', x: 2.2, y: 2.3 },
@@ -823,7 +823,7 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       {
         number: 3,
         title: 'Verify angle sum equals two right angles',
-        pseudocode: 'ASSERT âˆ ACD + âˆ DCB = âˆ ACE + âˆ ECB = 2 right angles',
+        pseudocode: 'ASSERT ∠ACD + ∠DCB = ∠ACE + ∠ECB = 2 right angles',
         justification: 'Common Notions 1 & 2',
         citedIds: ['cn-1', 'cn-2'],
         actions: [
@@ -837,17 +837,17 @@ const PROOFS_1_15: Record<string, ProofScript> = {
   'prop-I-14': {
     propositionId: 'prop-I-14',
     goalType: 'theorem',
-    given: 'Rays CB and CD on opposite sides of CA with âˆ BCA + âˆ ACD = 2 right angles.',
+    given: 'Rays CB and CD on opposite sides of CA with ∠BCA + ∠ACD = 2 right angles.',
     toProve: 'CB and CD lie in one straight line BD.',
     viewport: { minX: -0.8, maxX: 5.2, minY: -0.7, maxY: 3.0 },
     qed: 'Q.E.D.',
     summaryProof:
-      'Extend BC past C to E (Postulate 2). By Prop. I.13, âˆ BCA + âˆ ACE = 2 right angles. Comparing with âˆ BCA + âˆ ACD = 2 right angles (Post. 4) and subtracting âˆ BCA (C.N. 3) gives âˆ ACE = âˆ ACD, so CD must coincide with CE.',
+      'Extend BC past C to E (Postulate 2). By Prop. I.13, ∠BCA + ∠ACE = 2 right angles. Comparing with ∠BCA + ∠ACD = 2 right angles (Post. 4) and subtracting ∠BCA (C.N. 3) gives ∠ACE = ∠ACD, so CD must coincide with CE.',
     steps: [
       {
         number: 1,
         title: 'Given rays CB, CD with supplementary angles around CA',
-        pseudocode: 'GIVEN âˆ BCA + âˆ ACD = 2 right angles',
+        pseudocode: 'GIVEN ∠BCA + ∠ACD = 2 right angles',
         justification: 'Hypothesis',
         citedIds: ['post-4'],
         actions: [
@@ -865,7 +865,7 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       {
         number: 2,
         title: 'Assume non-collinear extension CE',
-        pseudocode: 'ASSUME straight extension CE â‰  CD',
+        pseudocode: 'ASSUME straight extension CE ≠ CD',
         justification: 'Postulate 2',
         citedIds: ['post-2'],
         actions: [
@@ -875,9 +875,9 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       },
       {
         number: 3,
-        title: 'Subtract âˆ BCA to force CD = CE',
-        pseudocode: 'âˆ ACE = âˆ ACD â‡’ CD and CE coincide (collinear BD)',
-        justification: 'Prop. I.13 Â· Post. 4 Â· C.N. 1 & 3',
+        title: 'Subtract ∠BCA to force CD = CE',
+        pseudocode: '∠ACE = ∠ACD ⇒ CD and CE coincide (collinear BD)',
+        justification: 'Prop. I.13 · Post. 4 · C.N. 1 & 3',
         citedIds: ['prop-I-13', 'post-4', 'cn-1', 'cn-3'],
         actions: [{ kind: 'segment', id: 'BD', from: 'B', to: 'D', style: 'highlight' }],
       },
@@ -888,16 +888,16 @@ const PROOFS_1_15: Record<string, ProofScript> = {
     propositionId: 'prop-I-15',
     goalType: 'theorem',
     given: 'Two straight lines AB and CD intersecting at E.',
-    toProve: 'âˆ AEC = âˆ DEB and âˆ AED = âˆ CEB.',
+    toProve: '∠AEC = ∠DEB and ∠AED = ∠CEB.',
     viewport: { minX: -0.9, maxX: 5.3, minY: -2.0, maxY: 2.2 },
     qed: 'Q.E.D.',
     summaryProof:
-      'Since AE stands on CD, Prop. I.13 gives âˆ AEC + âˆ AED = 2 right angles. Since DE stands on AB, âˆ AED + âˆ DEB = 2 right angles. Equating via Postulate 4 and Common Notion 1 and subtracting âˆ AED (Common Notion 3) proves âˆ AEC = âˆ DEB.',
+      'Since AE stands on CD, Prop. I.13 gives ∠AEC + ∠AED = 2 right angles. Since DE stands on AB, ∠AED + ∠DEB = 2 right angles. Equating via Postulate 4 and Common Notion 1 and subtracting ∠AED (Common Notion 3) proves ∠AEC = ∠DEB.',
     steps: [
       {
         number: 1,
         title: 'Two intersecting lines AB and CD at E',
-        pseudocode: 'GIVEN line AB âˆ© line CD = {E}',
+        pseudocode: 'GIVEN line AB ∩ line CD = {E}',
         justification: 'Given intersecting lines',
         citedIds: ['def-4'],
         actions: [
@@ -915,8 +915,8 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       {
         number: 2,
         title: 'Apply linear pair sums twice',
-        pseudocode: 'âˆ AEC + âˆ AED = 2R âˆ§ âˆ AED + âˆ DEB = 2R',
-        justification: 'Prop. I.13 Â· Postulate 4',
+        pseudocode: '∠AEC + ∠AED = 2R ∧ ∠AED + ∠DEB = 2R',
+        justification: 'Prop. I.13 · Postulate 4',
         citedIds: ['prop-I-13', 'post-4'],
         actions: [
           { kind: 'angle-mark', id: 'angShared', a: 'D', vertex: 'E', b: 'A', tint: 'blue', radius: 0.68 },
@@ -924,8 +924,8 @@ const PROOFS_1_15: Record<string, ProofScript> = {
       },
       {
         number: 3,
-        title: 'Subtract shared âˆ AED to conclude vertical equality',
-        pseudocode: 'ASSERT âˆ AEC = âˆ DEB âˆ§ âˆ AED = âˆ CEB',
+        title: 'Subtract shared ∠AED to conclude vertical equality',
+        pseudocode: 'ASSERT ∠AEC = ∠DEB ∧ ∠AED = ∠CEB',
         justification: 'Common Notions 1 & 3',
         citedIds: ['cn-1', 'cn-3'],
         actions: [
@@ -937,5 +937,5 @@ const PROOFS_1_15: Record<string, ProofScript> = {
   },
 };
 
-/** Immutable registry of executable proof scripts for Propositions I.1–I.15. */
+/** Immutable registry of executable proof scripts for Propositions I.1�I.15. */
 export const BOOK1_PROOFS_1_15: Readonly<Record<string, ProofScript>> = Object.freeze(PROOFS_1_15);
