@@ -22,17 +22,17 @@ interface ProofCanvasProps {
 }
 
 const TINT_FILL: Readonly<Record<AccentTint, string>> = {
-  gold: 'rgba(155, 107, 47, 0.16)',
-  blue: 'rgba(27, 54, 93, 0.13)',
-  teal: 'rgba(45, 106, 90, 0.15)',
-  crimson: 'rgba(139, 38, 29, 0.14)',
+  gold: 'var(--tint-gold-fill)',
+  blue: 'var(--tint-blue-fill)',
+  teal: 'var(--tint-teal-fill)',
+  crimson: 'var(--tint-crimson-fill)',
 };
 
 const TINT_STROKE: Readonly<Record<AccentTint, string>> = {
-  gold: '#9b6b2f',
-  blue: '#1b365d',
-  teal: '#2d6a5a',
-  crimson: '#8b261d',
+  gold: 'var(--svg-accent)',
+  blue: 'var(--svg-blue)',
+  teal: 'var(--svg-teal)',
+  crimson: 'var(--svg-crimson)',
 };
 
 /** Maps mathematical coordinates (+Y up) into SVG coordinates (+Y down). */
@@ -44,22 +44,22 @@ function toSvgY(y: number): number {
 function strokeProps(style: StrokeStyle, isActive: boolean) {
   if (isActive && style !== 'dashed') {
     return {
-      stroke: '#9b6b2f',
+      stroke: 'var(--svg-accent)',
       strokeWidth: style === 'primary' || style === 'highlight' ? 2.8 : 2.1,
       strokeDasharray: style === 'construction' ? '6 3' : undefined,
     };
   }
   switch (style) {
     case 'primary':
-      return { stroke: '#1b365d', strokeWidth: 2.3, strokeDasharray: undefined };
+      return { stroke: 'var(--svg-primary)', strokeWidth: 2.3, strokeDasharray: undefined };
     case 'highlight':
-      return { stroke: '#9b6b2f', strokeWidth: 3.1, strokeDasharray: undefined };
+      return { stroke: 'var(--svg-accent)', strokeWidth: 3.1, strokeDasharray: undefined };
     case 'construction':
-      return { stroke: '#2c4f7c', strokeWidth: 1.4, strokeDasharray: '6 3' };
+      return { stroke: 'var(--svg-construction)', strokeWidth: 1.4, strokeDasharray: '6 3' };
     case 'auxiliary':
-      return { stroke: '#5e4f3f', strokeWidth: 1.3, strokeDasharray: '4 3' };
+      return { stroke: 'var(--svg-aux)', strokeWidth: 1.3, strokeDasharray: '4 3' };
     case 'dashed':
-      return { stroke: '#7b6c5c', strokeWidth: 1.2, strokeDasharray: '5 4' };
+      return { stroke: 'var(--svg-dashed)', strokeWidth: 1.2, strokeDasharray: '5 4' };
   }
 }
 
@@ -350,7 +350,7 @@ export function ProofCanvas({
                 key={key}
                 points={pts}
                 fill={TINT_FILL[poly.tint]}
-                stroke={isActive ? '#9b6b2f' : TINT_STROKE[poly.tint]}
+                stroke={isActive ? 'var(--svg-accent)' : TINT_STROKE[poly.tint]}
                 strokeWidth={isActive ? 1.8 : 0.8}
                 vectorEffect="non-scaling-stroke"
                 className={isActive && shouldAnimate ? 'proof-poly-reveal' : undefined}
@@ -369,7 +369,7 @@ export function ProofCanvas({
                 d={buildAnglePath(angle)}
                 pathLength={1}
                 fill="none"
-                stroke={isActive ? '#9b6b2f' : TINT_STROKE[angle.tint]}
+                stroke={isActive ? 'var(--svg-accent)' : TINT_STROKE[angle.tint]}
                 strokeWidth={isActive ? 2.6 : 1.9}
                 vectorEffect="non-scaling-stroke"
                 className={isActive && shouldAnimate ? 'proof-stroke-draw' : undefined}
@@ -486,7 +486,7 @@ export function ProofCanvas({
                       y1={toSvgY(by - ny * halfLen)}
                       x2={bx + nx * halfLen}
                       y2={toSvgY(by + ny * halfLen)}
-                      stroke="#8b261d"
+                      stroke="var(--svg-crimson)"
                       strokeWidth={1.8}
                       vectorEffect="non-scaling-stroke"
                     />
@@ -522,8 +522,8 @@ export function ProofCanvas({
                     cx={pt.position.x}
                     cy={toSvgY(pt.position.y)}
                     r={unit * 0.22}
-                    fill="rgba(155, 107, 47, 0.16)"
-                    stroke="#9b6b2f"
+                    fill="var(--tint-gold-fill)"
+                    stroke="var(--svg-accent)"
                     strokeWidth={1.2}
                     strokeDasharray="2 2"
                     vectorEffect="non-scaling-stroke"
@@ -533,8 +533,8 @@ export function ProofCanvas({
                   cx={pt.position.x}
                   cy={toSvgY(pt.position.y)}
                   r={isActive || isDraggable ? unit * 0.11 : unit * 0.08}
-                  fill={isDraggable ? '#9b6b2f' : isActive ? '#9b6b2f' : '#1b365d'}
-                  stroke="#f6f1e4"
+                  fill={isDraggable || isActive ? 'var(--svg-accent)' : 'var(--svg-primary)'}
+                  stroke="var(--svg-point-ring)"
                   strokeWidth={unit * 0.025}
                 />
                 {pt.label && (
@@ -544,7 +544,7 @@ export function ProofCanvas({
                     fontSize={unit * 0.34}
                     fontFamily="Georgia, serif"
                     fontWeight="700"
-                    fill={isDraggable ? '#7b4f18' : isActive ? '#7b4f18' : '#1b365d'}
+                    fill={isDraggable || isActive ? 'var(--svg-accent-text)' : 'var(--svg-primary)'}
                   >
                     {pt.label}
                   </text>

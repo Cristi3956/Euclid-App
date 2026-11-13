@@ -158,7 +158,7 @@ export function LocalDependencySvg({ element, graph, onSelect }: LocalDependency
               width={boxWidth}
               height={boxHeight}
               rx="3"
-              fill="#f6f1e4"
+              fill="var(--parchment-light)"
               stroke={kindColor(node.element.kind)}
               strokeWidth="1.5"
             />
@@ -167,7 +167,7 @@ export function LocalDependencySvg({ element, graph, onSelect }: LocalDependency
               y={node.y + 4}
               textAnchor="middle"
               className="dep-svg__node-text"
-              fill="#1b365d"
+              fill="var(--blueprint-ink)"
             >
               {node.element.code}
             </text>
@@ -183,7 +183,7 @@ export function LocalDependencySvg({ element, graph, onSelect }: LocalDependency
             height={40}
             rx="4"
             fill={kindColor(element.kind)}
-            stroke="#f6f1e4"
+            stroke="var(--parchment-light)"
             strokeWidth="2"
           />
           <text
@@ -218,7 +218,7 @@ export function LocalDependencySvg({ element, graph, onSelect }: LocalDependency
               width={boxWidth}
               height={boxHeight}
               rx="3"
-              fill="#f6f1e4"
+              fill="var(--parchment-light)"
               stroke={kindColor(node.element.kind)}
               strokeWidth="1.5"
             />
@@ -227,7 +227,7 @@ export function LocalDependencySvg({ element, graph, onSelect }: LocalDependency
               y={node.y + 4}
               textAnchor="middle"
               className="dep-svg__node-text"
-              fill="#1b365d"
+              fill="var(--blueprint-ink)"
             >
               {node.element.code}
             </text>

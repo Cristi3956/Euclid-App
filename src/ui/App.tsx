@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   computeDisabledImpact,
   filterElements,
@@ -10,9 +10,19 @@ import {
   type KindFilter,
 } from '../domain';
 import { AppFooter } from './components/AppFooter';
-import { AppHeader } from './components/AppHeader';
+import { AppHeader, type UiTheme } from './components/AppHeader';
 import { DetailPane } from './components/DetailPane';
 import { MasterColumn, type MasterViewMode } from './components/MasterColumn';
+
+/** Reads saved theme preference safely without risking storage errors. */
+function readInitialTheme(): UiTheme {
+  try {
+    const saved = window.localStorage.getItem('euclid-theme');
+    return saved === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
 
 /**
  * Root presentation component composing the fixed header/footer and
@@ -25,6 +35,18 @@ export function App() {
   const [viewMode, setViewMode] = useState<MasterViewMode>('tree');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [disabledIds, setDisabledIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [theme, setTheme] = useState<UiTheme>(readInitialTheme);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      window.localStorage.setItem('euclid-theme', theme);
+    } catch {
+      // Ignore storage write errors in restricted browsing contexts.
+    }
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
 
   const filterResult = useMemo(
     () => filterElements(overview.elements, queryInput, kindFilter),
@@ -81,7 +103,8 @@ export function App() {
       <AppHeader
         title={overview.title}
         subtitle={overview.subtitle}
-        stageLabel={overview.stageLabel}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
       <div className="workspace-grid">
         <MasterColumn
