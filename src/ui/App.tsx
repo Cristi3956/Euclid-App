@@ -12,6 +12,7 @@ import {
 import { AppFooter } from './components/AppFooter';
 import { AppHeader, type UiTheme } from './components/AppHeader';
 import { DetailPane } from './components/DetailPane';
+import { FullGraphExplorer } from './components/FullGraphExplorer';
 import { MasterColumn, type MasterViewMode } from './components/MasterColumn';
 
 /** Reads saved theme preference safely without risking storage errors. */
@@ -35,6 +36,7 @@ export function App() {
   const [viewMode, setViewMode] = useState<MasterViewMode>('tree');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [disabledIds, setDisabledIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [showFullGraph, setShowFullGraph] = useState(false);
   const [theme, setTheme] = useState<UiTheme>(readInitialTheme);
 
   useEffect(() => {
@@ -98,6 +100,11 @@ export function App() {
 
   const clearDisabled = () => setDisabledIds(new Set());
 
+  const handleSelectElement = (id: string | null) => {
+    setSelectedId(id);
+    setShowFullGraph(false);
+  };
+
   return (
     <div className="app-shell">
       <AppHeader
@@ -120,23 +127,38 @@ export function App() {
           ancestorIds={ancestorSet}
           descendantIds={descendantSet}
           impact={impact}
+          showFullGraph={showFullGraph}
           onQueryChange={setQueryInput}
           onKindFilterChange={setKindFilter}
           onViewModeChange={setViewMode}
-          onSelectElement={setSelectedId}
+          onSelectElement={handleSelectElement}
+          onToggleFullGraph={() => setShowFullGraph((prev) => !prev)}
           onClearDisabled={clearDisabled}
         />
-        <DetailPane
-          overview={overview}
-          selectedElement={selectedElement}
-          graph={overview.graph}
-          ancestors={ancestors}
-          descendants={descendants}
-          impact={impact}
-          onSelectElement={setSelectedId}
-          onToggleDisabled={toggleDisabled}
-          onClearDisabled={clearDisabled}
-        />
+        {showFullGraph ? (
+          <FullGraphExplorer
+            graph={overview.graph}
+            selectedId={selectedElement?.id ?? null}
+            impact={impact}
+            onSelectElement={handleSelectElement}
+            onToggleDisabled={toggleDisabled}
+            onClearDisabled={clearDisabled}
+            onClose={() => setShowFullGraph(false)}
+          />
+        ) : (
+          <DetailPane
+            overview={overview}
+            selectedElement={selectedElement}
+            graph={overview.graph}
+            ancestors={ancestors}
+            descendants={descendants}
+            impact={impact}
+            onSelectElement={handleSelectElement}
+            onToggleDisabled={toggleDisabled}
+            onClearDisabled={clearDisabled}
+            onOpenFullGraph={() => setShowFullGraph(true)}
+          />
+        )}
       </div>
       <AppFooter
         mathEngine={overview.summary.mathEngine}

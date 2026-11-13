@@ -35,10 +35,13 @@ interface MasterColumnProps {
   readonly descendantIds: ReadonlySet<string>;
   /** Current disabled-axiom cascading impact report. */
   readonly impact: DisabledImpactReport;
+  /** Whether the full interactive Book I graph explorer is currently visible. */
+  readonly showFullGraph: boolean;
   readonly onQueryChange: (value: string) => void;
   readonly onKindFilterChange: (filter: KindFilter) => void;
   readonly onViewModeChange: (mode: MasterViewMode) => void;
   readonly onSelectElement: (id: string | null) => void;
+  readonly onToggleFullGraph: () => void;
   readonly onClearDisabled: () => void;
 }
 
@@ -74,10 +77,12 @@ export function MasterColumn({
   ancestorIds,
   descendantIds,
   impact,
+  showFullGraph,
   onQueryChange,
   onKindFilterChange,
   onViewModeChange,
   onSelectElement,
+  onToggleFullGraph,
   onClearDisabled,
 }: MasterColumnProps) {
   const renderEntryCard = (element: EuclidElement) => {
@@ -128,20 +133,30 @@ export function MasterColumn({
       <div className="master-column__subheader">
         <div className="master-column__title-row">
           <h2 className="master-column__label">Dependency Tree</h2>
-          <div className="view-toggle" role="group" aria-label="Master view layout">
+          <div className="master-column__actions">
+            <div className="view-toggle" role="group" aria-label="Master view layout">
+              <button
+                type="button"
+                className={`view-toggle__btn${viewMode === 'tree' ? ' view-toggle__btn--active' : ''}`}
+                onClick={() => onViewModeChange('tree')}
+              >
+                Tree
+              </button>
+              <button
+                type="button"
+                className={`view-toggle__btn${viewMode === 'list' ? ' view-toggle__btn--active' : ''}`}
+                onClick={() => onViewModeChange('list')}
+              >
+                List
+              </button>
+            </div>
             <button
               type="button"
-              className={`view-toggle__btn${viewMode === 'tree' ? ' view-toggle__btn--active' : ''}`}
-              onClick={() => onViewModeChange('tree')}
+              className={`graph-launch-btn${showFullGraph ? ' graph-launch-btn--active' : ''}`}
+              onClick={onToggleFullGraph}
+              title="Open full zoomable Book I dependency graph"
             >
-              Tree
-            </button>
-            <button
-              type="button"
-              className={`view-toggle__btn${viewMode === 'list' ? ' view-toggle__btn--active' : ''}`}
-              onClick={() => onViewModeChange('list')}
-            >
-              List
+              Graph
             </button>
           </div>
         </div>

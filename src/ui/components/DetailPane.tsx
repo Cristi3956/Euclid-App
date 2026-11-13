@@ -22,6 +22,8 @@ interface DetailPaneProps {
   readonly onToggleDisabled: (id: string) => void;
   /** Restores all disabled entries cleanly. */
   readonly onClearDisabled: () => void;
+  /** Opens the full interactive zoomable dependency graph explorer. */
+  readonly onOpenFullGraph: () => void;
 }
 
 const KIND_LABELS: Readonly<Record<EuclidElement['kind'], string>> = {
@@ -51,6 +53,7 @@ export function DetailPane({
   onSelectElement,
   onToggleDisabled,
   onClearDisabled,
+  onOpenFullGraph,
 }: DetailPaneProps) {
   if (!selectedElement) {
     const postulates = overview.elements.filter((el) => el.kind === 'postulate');
@@ -106,8 +109,15 @@ export function DetailPane({
           </div>
 
           <section className="detail-section">
-            <h3 className="detail-section__heading">Try the &ldquo;Break a Postulate&rdquo; Experiment</h3>
+            <h3 className="detail-section__heading">Explore &amp; Stress-Test Book I</h3>
             <div className="quick-chip-bar">
+              <button
+                type="button"
+                className="impact-test-btn impact-test-btn--primary"
+                onClick={onOpenFullGraph}
+              >
+                Open Full Dependency Graph (81 nodes)
+              </button>
               <button
                 type="button"
                 className="impact-test-btn"
@@ -124,13 +134,6 @@ export function DetailPane({
                 onClick={() => onSelectElement('prop-I-47')}
               >
                 Open Prop. I.47 (Pythagoras)
-              </button>
-              <button
-                type="button"
-                className="impact-test-btn"
-                onClick={() => onSelectElement('prop-I-1')}
-              >
-                Open Prop. I.1 (Draggable)
               </button>
             </div>
           </section>
