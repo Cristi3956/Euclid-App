@@ -1,19 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { getProofScript } from '../../data';
+import { getProofScript, type EuclidElement } from '../../data';
 import {
   clampGraphZoom,
   computeFitTransform,
   computeFullGraphLayout,
+  computeInitialTransform,
+  DEFAULT_GRAPH_ZOOM,
   executeProofUpTo,
   getAncestors,
   getDescendants,
+  GRAPH_TITLE_LINE_HEIGHT,
+  type AccentTint,
   type DependencyGraph,
   type DisabledImpactReport,
   type GraphTransform,
   type ProofScript,
   type SceneState,
 } from '../../domain';
-import { MiniGeometryThumb } from './MiniGeometryThumb';
 
 interface FullGraphExplorerProps {
   /** Full validated Book I dependency graph. */
@@ -37,10 +40,41 @@ interface ThumbEntry {
   readonly scene: SceneState;
 }
 
+const TINT_FILL: Readonly<Record<AccentTint, string>> = {
+  gold: 'var(--tint-gold-fill)',
+  blue: 'var(--tint-blue-fill)',
+  teal: 'var(--tint-teal-fill)',
+  crimson: 'var(--tint-crimson-fill)',
+};
+
+const TINT_STROKE: Readonly<Record<AccentTint, string>> = {
+  gold: 'var(--svg-accent)',
+  blue: 'var(--svg-blue)',
+  teal: 'var(--svg-teal)',
+  crimson: 'var(--svg-crimson)',
+};
+
+/** Resolves the category pill background color matching Light/Dark CSS variables. */
+function kindBadgeFill(kind: EuclidElement['kind']): string {
+  switch (kind) {
+    case 'definition':
+      return 'var(--badge-def-bg)';
+    case 'postulate':
+      return 'var(--badge-post-bg)';
+    case 'common-notion':
+      return 'var(--badge-cn-bg)';
+    case 'proposition':
+      return 'var(--badge-prop-bg)';
+  }
+}
+
 /**
- * Interactive zoomable, pannable full dependency graph displaying all 81 Book I entries
- * with live miniature geometric thumbnails, smart edge highlighting, and cascading
- * "Break / Disable" impact visualization.
+ * Pure-vector SVG Book I Dependency Graph Explorer displaying all 81 entries
+ * with crisp scalable thumbnails, adaptive wrapped-title cards, wheel/button zoom,
+ * pointer drag panning, smart edge highlighting, and cascading Impact Mode.
+ *
+ * Uses an SVG `viewBox` (zero CSS `transform: scale()` bitmap caching) so text
+ * and geometry stay razor-sharp at any zoom level.
  */
 export function FullGraphExplorer({
   graph,
@@ -52,7 +86,13 @@ export function FullGraphExplorer({
   onClose,
 }: FullGraphExplorerProps) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
-  const [transform, setTransform] = useState<GraphTransform>({ x: 24, y: 24, zoom: 0.35 });
+  const [viewportSize, setViewportSize] = useState({ width: 960, height: 640 });
+  const [transform, setTransform] = useState<GraphTransform>({
+    x: 0,
+    y: 12,
+    zoom: DEFAULT_GRAPH_ZOOM,
+  });
+  const [initialized, setInitialized] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [impactMode, setImpactMode] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -66,7 +106,7 @@ export function FullGraphExplorer({
 
   const layout = useMemo(() => computeFullGraphLayout(graph), [graph]);
 
-  // Precompute static final-step geometric thumbnails once for all 81 entries.
+  // Precompute static final-step geometric scenes once for all 81 entries.
   const thumbnails = useMemo(() => {
     const map = new Map<string, ThumbEntry>();
     for (const id of graph.topologicalOrder) {
@@ -80,18 +120,43 @@ export function FullGraphExplorer({
     return map;
   }, [graph.topologicalOrder]);
 
-  const fitToViewport = useCallback(() => {
-    const el = viewportRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    setTransform(computeFitTransform(layout.width, layout.height, rect.width, rect.height));
-  }, [layout.width, layout.height]);
-
+  // Keep viewportSize synchronized accurately with container resizing / fullscreen toggle.
   useEffect(() => {
-    fitToViewport();
-    const timer = window.setTimeout(fitToViewport, 60);
-    return () => window.clearTimeout(timer);
-  }, [fitToViewport, isFullscreen]);
+    const el = viewportRef.current;
+    if (!el) return undefined;
+
+    const updateSize = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setViewportSize({ width: rect.width, height: rect.height });
+      }
+    };
+    updateSize();
+
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isFullscreen]);
+
+  // Start cleanly at 50% zoom centered near Layer 0 roots once container dimensions are known.
+  useEffect(() => {
+    if (initialized || viewportSize.width <= 0) return;
+    setTransform(computeInitialTransform(layout.width, viewportSize.width, DEFAULT_GRAPH_ZOOM));
+    setInitialized(true);
+  }, [initialized, layout.width, viewportSize.width]);
+
+  const fitToViewport = useCallback(() => {
+    setTransform(
+      computeFitTransform(layout.width, layout.height, viewportSize.width, viewportSize.height),
+    );
+  }, [layout.width, layout.height, viewportSize.width, viewportSize.height]);
+
+  const setCenteredZoom = useCallback(
+    (zoomLevel: number) => {
+      setTransform(computeInitialTransform(layout.width, viewportSize.width, zoomLevel));
+    },
+    [layout.width, viewportSize.width],
+  );
 
   // Escape exits fullscreen first, otherwise closes the graph explorer.
   useEffect(() => {
@@ -130,7 +195,7 @@ export function FullGraphExplorer({
     const cursorX = event.clientX - rect.left;
     const cursorY = event.clientY - rect.top;
 
-    const factor = event.deltaY < 0 ? 1.14 : 0.88;
+    const factor = event.deltaY < 0 ? 1.15 : 0.87;
     setTransform((prev) => {
       const nextZoom = clampGraphZoom(prev.zoom * factor);
       const ratio = nextZoom / prev.zoom;
@@ -143,9 +208,8 @@ export function FullGraphExplorer({
   };
 
   const zoomBy = (factor: number) => {
-    const el = viewportRef.current;
-    const cx = el ? el.clientWidth / 2 : 300;
-    const cy = el ? el.clientHeight / 2 : 240;
+    const cx = viewportSize.width / 2;
+    const cy = viewportSize.height / 2;
     setTransform((prev) => {
       const nextZoom = clampGraphZoom(prev.zoom * factor);
       const ratio = nextZoom / prev.zoom;
@@ -157,20 +221,9 @@ export function FullGraphExplorer({
     });
   };
 
-  const resetZoom100 = () => {
-    const el = viewportRef.current;
-    const vw = el ? el.clientWidth : 800;
-    const vh = el ? el.clientHeight : 600;
-    setTransform({
-      zoom: 1,
-      x: (vw - layout.width) / 2,
-      y: Math.min(24, vh * 0.04),
-    });
-  };
-
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    const target = event.target as HTMLElement;
-    if (target.closest('button')) return;
+    const target = event.target as Element;
+    if (target.closest('[data-graph-interactive="true"]')) return;
     setPanState({
       startX: event.clientX,
       startY: event.clientY,
@@ -184,7 +237,9 @@ export function FullGraphExplorer({
     if (!panState) return;
     const dx = event.clientX - panState.startX;
     const dy = event.clientY - panState.startY;
-    setPanState((prev) => (prev ? { ...prev, moved: prev.moved || Math.hypot(dx, dy) > 4 } : null));
+    if (Math.hypot(dx, dy) > 4 && !panState.moved) {
+      setPanState((prev) => (prev ? { ...prev, moved: true } : null));
+    }
     setTransform((prev) => ({
       ...prev,
       x: panState.originX + dx,
@@ -193,6 +248,12 @@ export function FullGraphExplorer({
   };
 
   const stopPan = () => setPanState(null);
+
+  // Convert pan/zoom transform into exact SVG viewBox coordinates (pure vector rendering!).
+  const vbX = -transform.x / transform.zoom;
+  const vbY = -transform.y / transform.zoom;
+  const vbW = viewportSize.width / transform.zoom;
+  const vbH = viewportSize.height / transform.zoom;
 
   return (
     <section
@@ -239,11 +300,14 @@ export function FullGraphExplorer({
           <button type="button" className="graph-tool-btn" onClick={() => zoomBy(1.25)} aria-label="Zoom in">
             +
           </button>
+          <button type="button" className="graph-tool-btn" onClick={() => setCenteredZoom(0.5)}>
+            50%
+          </button>
+          <button type="button" className="graph-tool-btn" onClick={() => setCenteredZoom(1)}>
+            100%
+          </button>
           <button type="button" className="graph-tool-btn" onClick={fitToViewport}>
             Fit
-          </button>
-          <button type="button" className="graph-tool-btn" onClick={resetZoom100}>
-            100%
           </button>
           <button
             type="button"
@@ -258,7 +322,7 @@ export function FullGraphExplorer({
         </div>
       </div>
 
-      {/* Interactive pan/zoom canvas */}
+      {/* Pure vector SVG pan/zoom viewport */}
       <div
         ref={viewportRef}
         className={`full-graph__viewport${panState ? ' full-graph__viewport--panning' : ''}`}
@@ -269,35 +333,39 @@ export function FullGraphExplorer({
         onPointerLeave={stopPan}
         onPointerCancel={stopPan}
       >
-        <div
-          className="full-graph__stage"
-          style={{
-            width: layout.width,
-            height: layout.height,
-            transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.zoom})`,
-          }}
+        <svg
+          className="full-graph__svg"
+          width="100%"
+          height="100%"
+          viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`}
+          preserveAspectRatio="xMidYMid meet"
+          role="img"
+          aria-label="Vector Book I dependency graph with 81 nodes and 273 directed edges"
         >
-          {/* Subtle horizontal layer bands and left rail labels */}
+          {/* Layer divider bands and left margin labels */}
           {layout.layers.map((band) => (
-            <div
-              key={band.depth}
-              className="graph-layer-band"
-              style={{ top: band.y - 14, height: band.height + 28 }}
-            >
-              <span className="graph-layer-band__label">
-                L{band.depth} {band.depth === 0 ? '· Roots' : ''}
-              </span>
-            </div>
+            <g key={band.depth} className="svg-layer-band">
+              <line
+                x1={0}
+                y1={band.y - 16}
+                x2={layout.width}
+                y2={band.y - 16}
+                stroke="var(--blueprint-grid-major)"
+                strokeWidth={1.2}
+                strokeDasharray="6 6"
+              />
+              <text
+                x={18}
+                y={band.y + 4}
+                className="svg-layer-label"
+              >
+                L{band.depth}{band.depth === 0 ? ' · Roots' : ''}
+              </text>
+            </g>
           ))}
 
-          {/* SVG Bezier edges */}
-          <svg
-            className="full-graph__edges"
-            width={layout.width}
-            height={layout.height}
-            viewBox={`0 0 ${layout.width} ${layout.height}`}
-            aria-hidden="true"
-          >
+          {/* Bezier directed edges rendered cleanly behind all cards */}
+          <g className="svg-edges-layer">
             {layout.edges.map((edge) => {
               const midY = (edge.y1 + edge.y2) / 2;
               const d = `M ${edge.x1} ${edge.y1} C ${edge.x1} ${midY}, ${edge.x2} ${midY}, ${edge.x2} ${edge.y2}`;
@@ -325,83 +393,267 @@ export function FullGraphExplorer({
 
               return <path key={`${edge.fromId}-${edge.toId}`} d={d} className={cls} />;
             })}
-          </svg>
+          </g>
 
-          {/* HTML node cards for sharp typography & miniature SVG previews */}
-          {layout.nodes.map((node) => {
-            const element = graph.nodesById.get(node.id)!;
-            const thumb = thumbnails.get(node.id);
-            const isDisabled = impact.disabledIds.has(node.id);
-            const isBroken = impact.brokenIds.has(node.id);
-            const isFocused = node.id === focusId;
-            const isAncestor = focusId !== null && !isFocused && focusAncestors.has(node.id);
-            const isDescendant = focusId !== null && !isFocused && focusDescendants.has(node.id);
+          {/* Pure vector node cards with adaptive wrapped-title heights */}
+          <g className="svg-nodes-layer">
+            {layout.nodes.map((node) => {
+              const element = graph.nodesById.get(node.id)!;
+              const thumb = thumbnails.get(node.id);
+              const isDisabled = impact.disabledIds.has(node.id);
+              const isBroken = impact.brokenIds.has(node.id);
+              const isFocused = node.id === focusId;
+              const isAncestor = focusId !== null && !isFocused && focusAncestors.has(node.id);
+              const isDescendant = focusId !== null && !isFocused && focusDescendants.has(node.id);
 
-            const classes = ['graph-node'];
-            if (isFocused) classes.push('graph-node--focus');
-            if (isDisabled) classes.push('graph-node--disabled');
-            else if (isBroken) classes.push('graph-node--broken');
-            else if (isAncestor) classes.push('graph-node--ancestor');
-            else if (isDescendant) classes.push('graph-node--descendant');
-            else if (focusId !== null) classes.push('graph-node--dim');
+              const pad = 7;
+              const headerH = 22;
+              const thumbY = node.y + pad + headerH + 4;
+              const thumbW = node.width - pad * 2;
+              const thumbH = 72;
+              const titleStartY = thumbY + thumbH + 14;
 
-            return (
-              <div
-                key={node.id}
-                className={classes.join(' ')}
-                style={{
-                  left: node.x,
-                  top: node.y,
-                  width: node.width,
-                  height: node.height,
-                }}
-                onMouseEnter={() => setHoveredId(node.id)}
-                onMouseLeave={() => setHoveredId((prev) => (prev === node.id ? null : prev))}
-              >
-                <div className="graph-node__head">
-                  <button
-                    type="button"
-                    className={`entry-code entry-code--${element.kind} graph-node__code-btn`}
-                    onClick={() => {
-                      if (impactMode) onToggleDisabled(element.id);
-                      else onSelectElement(element.id);
-                    }}
+              let strokeColor = 'var(--blueprint-ink-soft)';
+              let strokeWidth = 1.4;
+              let dashArray: string | undefined;
+              let cardFill = 'var(--parchment-light)';
+              let opacity = 1;
+
+              if (isDisabled) {
+                strokeColor = 'var(--svg-crimson)';
+                strokeWidth = 2.6;
+                cardFill = 'var(--card-broken-bg)';
+              } else if (isBroken) {
+                strokeColor = 'var(--svg-crimson)';
+                strokeWidth = 2;
+                dashArray = '6 4';
+                cardFill = 'var(--card-broken-bg)';
+                opacity = 0.92;
+              } else if (isFocused) {
+                strokeColor = 'var(--svg-accent)';
+                strokeWidth = 2.8;
+                cardFill = 'var(--surface-card-active)';
+              } else if (isAncestor) {
+                strokeColor = 'var(--svg-blue)';
+                strokeWidth = 2.1;
+                cardFill = 'var(--surface-card-active)';
+              } else if (isDescendant) {
+                strokeColor = 'var(--svg-accent)';
+                strokeWidth = 2.1;
+                cardFill = 'var(--surface-card-active)';
+              } else if (focusId !== null) {
+                opacity = 0.48;
+              }
+
+              const handleNodeClick = () => {
+                if (impactMode) onToggleDisabled(element.id);
+                else onSelectElement(element.id);
+              };
+
+              const badgeW = Math.max(54, element.code.length * 6.8 + 12);
+              const disableX = node.x + node.width - pad - 18;
+              const disableY = node.y + pad;
+
+              return (
+                <g
+                  key={node.id}
+                  data-graph-interactive="true"
+                  opacity={opacity}
+                  className="svg-node-group"
+                  onMouseEnter={() => setHoveredId(node.id)}
+                  onMouseLeave={() => setHoveredId((prev) => (prev === node.id ? null : prev))}
+                >
+                  {/* Card outer frame */}
+                  <rect
+                    x={node.x}
+                    y={node.y}
+                    width={node.width}
+                    height={node.height}
+                    rx={5}
+                    fill={cardFill}
+                    stroke={strokeColor}
+                    strokeWidth={strokeWidth}
+                    strokeDasharray={dashArray}
+                    onClick={handleNodeClick}
+                    className="svg-node-hit"
+                  />
+
+                  {/* Code badge pill */}
+                  <rect
+                    x={node.x + pad}
+                    y={node.y + pad}
+                    width={badgeW}
+                    height={18}
+                    rx={2.5}
+                    fill={kindBadgeFill(element.kind)}
+                    onClick={handleNodeClick}
+                    className="svg-node-hit"
+                  />
+                  <text
+                    x={node.x + pad + badgeW / 2}
+                    y={node.y + pad + 12.5}
+                    textAnchor="middle"
+                    className="svg-node-code"
+                    onClick={handleNodeClick}
                   >
                     {element.code}
-                  </button>
-                  <button
-                    type="button"
-                    className={`graph-node__disable-btn${isDisabled ? ' graph-node__disable-btn--active' : ''}`}
+                  </text>
+
+                  {/* ⊘ Disable / ↺ Re-enable vector button */}
+                  <g
+                    className="svg-disable-btn"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={isDisabled ? `Re-enable ${element.code}` : `Disable ${element.code}`}
                     onClick={(event) => {
                       event.stopPropagation();
                       onToggleDisabled(element.id);
                     }}
-                    title={isDisabled ? `Re-enable ${element.code}` : `Disable ${element.code}`}
-                    aria-label={isDisabled ? `Re-enable ${element.code}` : `Disable ${element.code}`}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        onToggleDisabled(element.id);
+                      }
+                    }}
                   >
-                    {isDisabled ? '↺' : '⊘'}
-                  </button>
-                </div>
+                    <rect
+                      x={disableX}
+                      y={disableY}
+                      width={18}
+                      height={18}
+                      rx={2.5}
+                      fill={isDisabled ? 'var(--svg-crimson)' : 'var(--parchment-aged)'}
+                      stroke={isDisabled ? 'var(--svg-crimson)' : 'var(--parchment-edge)'}
+                      strokeWidth={1}
+                    />
+                    <text
+                      x={disableX + 9}
+                      y={disableY + 13}
+                      textAnchor="middle"
+                      fontSize={11}
+                      fontWeight={700}
+                      fill={isDisabled ? '#ffffff' : 'var(--sepia-muted)'}
+                    >
+                      {isDisabled ? '↺' : '⊘'}
+                    </text>
+                  </g>
 
-                <button
-                  type="button"
-                  className="graph-node__body"
-                  onClick={() => {
-                    if (impactMode) onToggleDisabled(element.id);
-                    else onSelectElement(element.id);
-                  }}
-                >
-                  <div className="graph-node__thumb-box">
-                    {thumb && (
-                      <MiniGeometryThumb scene={thumb.scene} viewport={thumb.script.viewport} />
-                    )}
-                  </div>
-                  <span className="graph-node__title">{element.title}</span>
-                </button>
-              </div>
-            );
-          })}
-        </div>
+                  {/* Nested crisp vector thumbnail frame */}
+                  <rect
+                    x={node.x + pad}
+                    y={thumbY}
+                    width={thumbW}
+                    height={thumbH}
+                    rx={2.5}
+                    fill="var(--parchment-base)"
+                    stroke="var(--parchment-edge)"
+                    strokeWidth={0.9}
+                    onClick={handleNodeClick}
+                    className="svg-node-hit"
+                  />
+
+                  {thumb && (() => {
+                    const vp = thumb.script.viewport;
+                    const vw = vp.maxX - vp.minX;
+                    const vh = vp.maxY - vp.minY;
+                    const unit = Math.max(vw, vh) / 10;
+                    const s = thumb.scene;
+                    return (
+                      <svg
+                        x={node.x + pad + 2}
+                        y={thumbY + 2}
+                        width={thumbW - 4}
+                        height={thumbH - 4}
+                        viewBox={`${vp.minX} ${-vp.maxY} ${vw} ${vh}`}
+                        preserveAspectRatio="xMidYMid meet"
+                        onClick={handleNodeClick}
+                        className="svg-node-hit"
+                      >
+                        {s.polygons.map((poly) => (
+                          <polygon
+                            key={poly.id}
+                            points={poly.vertices.map((v) => `${v.x},${-v.y}`).join(' ')}
+                            fill={TINT_FILL[poly.tint]}
+                            stroke={TINT_STROKE[poly.tint]}
+                            strokeWidth={unit * 0.08}
+                          />
+                        ))}
+                        {Array.from(s.circles.values()).map((entry) => (
+                          <circle
+                            key={entry.id}
+                            cx={entry.circle.center.x}
+                            cy={-entry.circle.center.y}
+                            r={entry.circle.radius}
+                            fill="none"
+                            stroke={
+                              entry.style === 'highlight'
+                                ? 'var(--svg-accent)'
+                                : 'var(--svg-construction)'
+                            }
+                            strokeWidth={unit * 0.09}
+                            strokeDasharray={
+                              entry.style === 'construction' || entry.style === 'auxiliary'
+                                ? `${unit * 0.25} ${unit * 0.16}`
+                                : undefined
+                            }
+                          />
+                        ))}
+                        {s.segments.map((seg) => (
+                          <line
+                            key={seg.id}
+                            x1={seg.start.x}
+                            y1={-seg.start.y}
+                            x2={seg.end.x}
+                            y2={-seg.end.y}
+                            stroke={
+                              seg.style === 'highlight'
+                                ? 'var(--svg-accent)'
+                                : seg.style === 'dashed'
+                                  ? 'var(--svg-dashed)'
+                                  : 'var(--svg-primary)'
+                            }
+                            strokeWidth={seg.style === 'highlight' ? unit * 0.14 : unit * 0.1}
+                            strokeDasharray={
+                              seg.style === 'dashed' ? `${unit * 0.22} ${unit * 0.16}` : undefined
+                            }
+                          />
+                        ))}
+                        {Array.from(s.points.values()).map((pt) => (
+                          <circle
+                            key={pt.id}
+                            cx={pt.position.x}
+                            cy={-pt.position.y}
+                            r={unit * 0.14}
+                            fill="var(--svg-primary)"
+                          />
+                        ))}
+                      </svg>
+                    );
+                  })()}
+
+                  {/* Full wrapped title — zero truncation */}
+                  <text
+                    x={node.x + node.width / 2}
+                    y={titleStartY}
+                    textAnchor="middle"
+                    className="svg-node-title"
+                    onClick={handleNodeClick}
+                  >
+                    {node.titleLines.map((lineText, idx) => (
+                      <tspan
+                        key={idx}
+                        x={node.x + node.width / 2}
+                        dy={idx === 0 ? 0 : GRAPH_TITLE_LINE_HEIGHT}
+                      >
+                        {lineText}
+                      </tspan>
+                    ))}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+        </svg>
       </div>
 
       {/* Bottom legend */}

@@ -39,6 +39,11 @@
   --svg-teal: #2d6a5a;
   --svg-crimson: #8b261d;
   --svg-point-ring: #f6f1e4;
+  --badge-def-bg: #1b365d;
+  --badge-post-bg: #9b6b2f;
+  --badge-cn-bg: #2d6a5a;
+  --badge-prop-bg: #6d2f3b;
+  --card-broken-bg: #f6e7e5;
   --tint-gold-fill: rgba(155, 107, 47, 0.16);
   --tint-blue-fill: rgba(27, 54, 93, 0.13);
   --tint-teal-fill: rgba(45, 106, 90, 0.15);
@@ -94,6 +99,11 @@
   --svg-teal: #58b89c;
   --svg-crimson: #e07a70;
   --svg-point-ring: #0d1723;
+  --badge-def-bg: #2f5c94;
+  --badge-post-bg: #b57d34;
+  --badge-cn-bg: #2d7a66;
+  --badge-prop-bg: #923d4c;
+  --card-broken-bg: #2e1d24;
   --tint-gold-fill: rgba(224, 173, 99, 0.18);
   --tint-blue-fill: rgba(143, 187, 230, 0.15);
   --tint-teal-fill: rgba(88, 184, 156, 0.16);
@@ -1698,6 +1708,55 @@ body,
   inset: 0;
   z-index: 0;
   pointer-events: none;
+}
+
+.full-graph__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.svg-layer-label {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--sepia-muted);
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.svg-node-hit {
+  cursor: pointer;
+}
+
+.svg-node-code {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: #f6f1e4;
+  cursor: pointer;
+  pointer-events: none;
+}
+
+.svg-disable-btn {
+  cursor: pointer;
+}
+
+.svg-disable-btn:hover rect {
+  fill: var(--svg-crimson);
+  stroke: var(--svg-crimson);
+}
+
+.svg-disable-btn:hover text {
+  fill: #ffffff;
+}
+
+.svg-node-title {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--sepia-ink);
+  cursor: pointer;
 }
 
 .graph-edge {
