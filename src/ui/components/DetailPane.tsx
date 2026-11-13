@@ -1,6 +1,7 @@
-import type { EuclidElement } from '../../data';
+import { getProofScript, type EuclidElement } from '../../data';
 import type { DependencyGraph, WorkspaceOverview } from '../../domain';
 import { LocalDependencySvg } from './LocalDependencySvg';
+import { ProofPlayer } from './ProofPlayer';
 
 interface DetailPaneProps {
   /** Workspace overview provided by the Domain tier. */
@@ -38,20 +39,20 @@ export function DetailPane({
   if (!selectedElement) {
     const postulates = overview.elements.filter((el) => el.kind === 'postulate');
     const commonNotions = overview.elements.filter((el) => el.kind === 'common-notion');
+    const propositions = overview.elements.filter((el) => el.kind === 'proposition');
 
     return (
       <main className="detail-pane">
         <article className="blueprint-sheet">
-          <p className="blueprint-sheet__eyebrow">Plate I · Axiomatic Foundations</p>
-          <h2 className="blueprint-sheet__heading">Euclid&apos;s Elements — Book I Roots</h2>
+          <p className="blueprint-sheet__eyebrow">Plate I · Book I Explorer</p>
+          <h2 className="blueprint-sheet__heading">Euclid&apos;s Elements — Foundations &amp; Props. I.1–I.15</h2>
           <p className="blueprint-sheet__lead">
-            Before proving Proposition I.1, Euclid lays down{' '}
-            <strong>{overview.summary.byKind.definition} definitions</strong>,{' '}
-            <strong>{overview.summary.byKind.postulate} postulates</strong>, and{' '}
-            <strong>{overview.summary.byKind['common-notion']} common notions</strong>{' '}
-            connected by <strong>{overview.summary.totalDependencies} directed dependency edges</strong>{' '}
-            across <strong>{graph.layers.length} topological layers</strong>. Select any node
-            from the left tree or jump directly to a foundation below.
+            Explore <strong>{overview.summary.byKind.definition} definitions</strong>,{' '}
+            <strong>{overview.summary.byKind.postulate} postulates</strong>,{' '}
+            <strong>{overview.summary.byKind['common-notion']} common notions</strong>, and{' '}
+            <strong>{overview.summary.byKind.proposition} interactive propositions</strong>{' '}
+            connected by <strong>{overview.summary.totalDependencies} directed edges</strong>{' '}
+            across <strong>{graph.layers.length} topological layers</strong>.
           </p>
 
           <div className="overview-metrics">
@@ -68,10 +69,28 @@ export function DetailPane({
               <span className="metric-card__label">Common Notions</span>
             </div>
             <div className="metric-card">
-              <span className="metric-card__value">{graph.layers.length}</span>
-              <span className="metric-card__label">DAG Layers</span>
+              <span className="metric-card__value">{overview.summary.byKind.proposition}</span>
+              <span className="metric-card__label">Propositions</span>
             </div>
           </div>
+
+          <section className="detail-section">
+            <h3 className="detail-section__heading">Interactive Propositions (I.1–I.15)</h3>
+            <div className="quick-grid">
+              {propositions.map((prop) => (
+                <button
+                  key={prop.id}
+                  type="button"
+                  className="quick-card"
+                  onClick={() => onSelectElement(prop.id)}
+                >
+                  <span className="entry-code entry-code--proposition">{prop.code}</span>
+                  <strong className="quick-card__title">{prop.title}</strong>
+                  <span className="quick-card__text">{prop.statement}</span>
+                </button>
+              ))}
+            </div>
+          </section>
 
           <section className="detail-section">
             <h3 className="detail-section__heading">The Five Postulates</h3>
@@ -116,6 +135,7 @@ export function DetailPane({
   const depth = graph.depthById.get(selectedElement.id) ?? 0;
   const directPrereqs = graph.prerequisites.get(selectedElement.id) ?? [];
   const directDependents = graph.dependents.get(selectedElement.id) ?? [];
+  const proofScript = getProofScript(selectedElement.id);
 
   const renderChip = (id: string) => {
     const target = graph.nodesById.get(id);
@@ -155,6 +175,14 @@ export function DetailPane({
           <h3 className="detail-section__heading">Geometric Role</h3>
           <p className="detail-body-text">{selectedElement.explanation}</p>
         </section>
+
+        {proofScript && (
+          <ProofPlayer
+            script={proofScript}
+            graph={graph}
+            onSelectElement={onSelectElement}
+          />
+        )}
 
         <section className="detail-section">
           <h3 className="detail-section__heading">Local Dependency Subgraph</h3>

@@ -38,6 +38,7 @@ const FILTER_OPTIONS: readonly { readonly value: KindFilter; readonly label: str
   { value: 'definition', label: 'Def.' },
   { value: 'postulate', label: 'Post.' },
   { value: 'common-notion', label: 'C.N.' },
+  { value: 'proposition', label: 'Prop.' },
 ];
 
 /** Formats an element's category into a compact badge suffix. */
