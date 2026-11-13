@@ -4,6 +4,9 @@ import {
   BOOK1_DEFINITIONS,
   BOOK1_POSTULATES,
   BOOK1_PROPOSITIONS_1_15,
+  BOOK1_PROPOSITIONS_16_26,
+  BOOK1_PROPOSITIONS_27_34,
+  BOOK1_PROPOSITIONS_35_48,
   createCatalogSnapshot,
   deriveDependencyEdges,
   loadCatalogSnapshot,
@@ -18,16 +21,19 @@ import {
 } from '../src/domain';
 
 describe('Data tier Book I roots catalog', () => {
-  it('loads all 23 definitions, 5 postulates, 5 common notions, and 15 propositions', () => {
+  it('loads all 23 definitions, 5 postulates, 5 common notions, and all 48 propositions', () => {
     expect(BOOK1_DEFINITIONS).toHaveLength(23);
     expect(BOOK1_POSTULATES).toHaveLength(5);
     expect(BOOK1_COMMON_NOTIONS).toHaveLength(5);
     expect(BOOK1_PROPOSITIONS_1_15).toHaveLength(15);
+    expect(BOOK1_PROPOSITIONS_16_26).toHaveLength(11);
+    expect(BOOK1_PROPOSITIONS_27_34).toHaveLength(8);
+    expect(BOOK1_PROPOSITIONS_35_48).toHaveLength(14);
 
     const snapshot = loadCatalogSnapshot();
     expect(snapshot.books).toEqual([1]);
-    expect(snapshot.elements).toHaveLength(48);
-    expect(snapshot.edges.length).toBeGreaterThan(80);
+    expect(snapshot.elements).toHaveLength(81);
+    expect(snapshot.edges.length).toBeGreaterThan(200);
     expect(Object.isFrozen(snapshot)).toBe(true);
   });
 
@@ -72,16 +78,16 @@ describe('Domain tier overview and catalog summary', () => {
   it('returns workspace overview wired to math-core and validated DAG', () => {
     const overview = getWorkspaceOverview();
     expect(overview.title).toBe("Euclid's Elements");
-    expect(overview.stageLabel).toContain('Wave 4');
+    expect(overview.stageLabel).toContain('Book I Complete');
     expect(overview.summary.mathEngine).toBe('@euclid/math-core v0.1.0');
-    expect(overview.summary.totalElements).toBe(48);
+    expect(overview.summary.totalElements).toBe(81);
     expect(overview.summary.byKind).toEqual({
       definition: 23,
       postulate: 5,
       'common-notion': 5,
-      proposition: 15,
+      proposition: 48,
     });
-    expect(overview.graph.topologicalOrder).toHaveLength(48);
+    expect(overview.graph.topologicalOrder).toHaveLength(81);
   });
 
   it('counts every ElementKind accurately', () => {

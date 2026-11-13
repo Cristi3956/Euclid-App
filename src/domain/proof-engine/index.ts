@@ -28,6 +28,7 @@ export type {
   ProofScript,
   ProofStep,
   ProofStepAction,
+  ProofVerification,
   ProofViewport,
   SceneAngleMark,
   SceneCircle,
@@ -39,3 +40,5 @@ export type {
   SceneTick,
   StrokeStyle,
 } from './types';
+export { evaluateVerification, verifyScene } from './verifier';
+export type { VerificationOutcome, VerificationStatus } from './verifier';

@@ -6,13 +6,14 @@ export { getWorkspaceOverview, summarizeCatalog } from './app-info';
 export type { CatalogSummary, WorkspaceOverview } from './app-info';
 export {
   buildDependencyGraph,
+  computeDisabledImpact,
   filterElements,
   getAncestors,
   getDescendants,
   getElementById,
   getGraphLayers,
 } from './dag';
-export type { DependencyGraph, GraphLayer } from './dag';
+export type { DependencyGraph, DisabledImpactReport, GraphLayer } from './dag';
 export {
   fail,
   ok,
@@ -32,6 +33,7 @@ export {
   createEmptyScene,
   createPlaybackState,
   evaluateAllSteps,
+  evaluateVerification,
   executeProofStep,
   executeProofUpTo,
   getStepIntervalMs,
@@ -43,6 +45,7 @@ export {
   stepBackward,
   stepForward,
   togglePlaying,
+  verifyScene,
 } from './proof-engine';
 export type {
   AccentTint,
@@ -51,6 +54,7 @@ export type {
   ProofScript,
   ProofStep,
   ProofStepAction,
+  ProofVerification,
   ProofViewport,
   SceneAngleMark,
   SceneCircle,
@@ -61,4 +65,6 @@ export type {
   SceneState,
   SceneTick,
   StrokeStyle,
+  VerificationOutcome,
+  VerificationStatus,
 } from './proof-engine';

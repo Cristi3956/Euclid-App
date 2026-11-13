@@ -75,7 +75,7 @@ export function getWorkspaceOverview(): WorkspaceOverview {
   return Object.freeze({
     title: "Euclid's Elements",
     subtitle: 'Interactive Geometric Proof Explorer · Book I',
-    stageLabel: 'Wave 4 · Propositions I.1–I.15 & Proof Player',
+    stageLabel: 'Book I Complete · Proofs, Verifier & Impact Explorer',
     summary: summarizeCatalog(snapshot),
     elements: snapshot.elements,
     graph: graphResult.value,

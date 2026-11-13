@@ -7,6 +7,7 @@ export type {
   ProofScript,
   ProofStep,
   ProofStepAction,
+  ProofVerification,
   ProofViewport,
   StrokeStyle,
 } from '../../data';

@@ -312,3 +312,79 @@ export function filterElements(
 
   return ok(Object.freeze(matched));
 }
+
+/** Impact analysis report when one or more axioms or propositions are disabled. */
+export interface DisabledImpactReport {
+  /** Validated IDs explicitly disabled by the user. */
+  readonly disabledIds: ReadonlySet<string>;
+  /** Downstream nodes invalidated transitively (excluding directly disabled IDs). */
+  readonly brokenIds: ReadonlySet<string>;
+  /** Map from each broken node ID to the disabled ancestor ID(s) responsible. */
+  readonly brokenBy: ReadonlyMap<string, readonly string[]>;
+  /** Count of propositions still standing intact. */
+  readonly intactPropositions: number;
+  /** Total propositions in the graph. */
+  readonly totalPropositions: number;
+}
+
+/**
+ * Computes the cascading downstream impact of disabling a set of definitions,
+ * postulates, common notions, or propositions ("Break an Axiom" explorer).
+ *
+ * @param graph - Validated dependency graph.
+ * @param rawDisabledIds - Candidate disabled element identifiers.
+ * @returns Immutable {@link DisabledImpactReport}.
+ */
+export function computeDisabledImpact(
+  graph: DependencyGraph,
+  rawDisabledIds: ReadonlySet<string>,
+): DisabledImpactReport {
+  const disabledIds = new Set<string>();
+  for (const id of rawDisabledIds) {
+    if (graph.nodesById.has(id)) {
+      disabledIds.add(id);
+    }
+  }
+
+  const brokenBy = new Map<string, string[]>();
+  const brokenIds = new Set<string>();
+
+  for (const disabledId of disabledIds) {
+    const descendants = collectReachable(
+      graph.dependents.get(disabledId)!,
+      graph.dependents,
+      graph.topologicalOrder,
+    );
+    for (const descId of descendants) {
+      if (disabledIds.has(descId)) continue;
+      brokenIds.add(descId);
+      const list = brokenBy.get(descId) ?? [];
+      list.push(disabledId);
+      brokenBy.set(descId, list);
+    }
+  }
+
+  const frozenBrokenBy = new Map<string, readonly string[]>();
+  for (const [id, causes] of brokenBy) {
+    frozenBrokenBy.set(id, Object.freeze(causes));
+  }
+
+  let totalPropositions = 0;
+  let intactPropositions = 0;
+  for (const element of graph.nodesById.values()) {
+    if (element.kind === 'proposition') {
+      totalPropositions += 1;
+      if (!disabledIds.has(element.id) && !brokenIds.has(element.id)) {
+        intactPropositions += 1;
+      }
+    }
+  }
+
+  return Object.freeze({
+    disabledIds,
+    brokenIds,
+    brokenBy: frozenBrokenBy,
+    intactPropositions,
+    totalPropositions,
+  });
+}

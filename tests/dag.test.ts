@@ -32,7 +32,7 @@ describe('Catalog integrity validation', () => {
     const res = validateCatalogElements(snapshot.elements);
     expect(res.ok).toBe(true);
     if (res.ok) {
-      expect(res.value).toHaveLength(48);
+      expect(res.value).toHaveLength(81);
     }
   });
 
@@ -176,7 +176,7 @@ describe('Catalog filtering', () => {
     const elements = dataModule.loadCatalogSnapshot().elements;
 
     const all = filterElements(elements, '', 'all');
-    expect(all.ok && all.value).toHaveLength(48);
+    expect(all.ok && all.value).toHaveLength(81);
 
     const postulates = filterElements(elements, '', 'postulate');
     expect(postulates.ok && postulates.value).toHaveLength(5);
@@ -187,7 +187,7 @@ describe('Catalog filtering', () => {
       expect(circleMatches.value.some((e) => e.id === 'def-15')).toBe(true);
     }
 
-    const byCode = filterElements(elements, 'c.n. 1', 'all');
+    const byCode = filterElements(elements, 'c.n. 1', 'common-notion');
     expect(byCode.ok && byCode.value.map((e) => e.id)).toEqual(['cn-1']);
 
     expect(filterElements(elements, 123, 'all')).toMatchObject({ ok: false, code: 'INVALID_TYPE' });

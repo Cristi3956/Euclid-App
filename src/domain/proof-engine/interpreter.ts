@@ -121,6 +121,7 @@ export function executeProofStep(
   scene: SceneState,
   step: ProofStep,
   nextStepIndex: number,
+  pointOverrides?: ReadonlyMap<string, Point2D>,
 ): ValidationResult<SceneState> {
   const points = new Map<string, ScenePoint>(scene.points);
   const segments: SceneSegment[] = [...scene.segments];
@@ -137,10 +138,12 @@ export function executeProofStep(
 
       switch (action.kind) {
         case 'define-point': {
+          const override = pointOverrides?.get(action.id);
+          const pos = override ? point(override.x, override.y) : point(action.x, action.y);
           points.set(action.id, Object.freeze({
             id: action.id,
             label: action.label,
-            position: point(action.x, action.y),
+            position: pos,
           }));
           break;
         }
@@ -397,6 +400,7 @@ export function executeProofStep(
 export function executeProofUpTo(
   script: ProofScript,
   targetStepIndex: number,
+  pointOverrides?: ReadonlyMap<string, Point2D>,
 ): ValidationResult<SceneState> {
   if (!Number.isInteger(targetStepIndex) || targetStepIndex < -1 || targetStepIndex >= script.steps.length) {
     return fail(
@@ -407,7 +411,7 @@ export function executeProofUpTo(
 
   let scene = createEmptyScene();
   for (let i = 0; i <= targetStepIndex; i += 1) {
-    const stepResult = executeProofStep(scene, script.steps[i]!, i);
+    const stepResult = executeProofStep(scene, script.steps[i]!, i, pointOverrides);
     if (!stepResult.ok) {
       return stepResult;
     }
