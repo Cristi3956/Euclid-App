@@ -5,6 +5,25 @@
 export { getWorkspaceOverview, summarizeCatalog } from './app-info';
 export type { CatalogSummary, WorkspaceOverview } from './app-info';
 export {
+  clampGraphZoom,
+  computeFitTransform,
+  computeFullGraphLayout,
+  GRAPH_COL_GAP,
+  GRAPH_NODE_HEIGHT,
+  GRAPH_NODE_WIDTH,
+  GRAPH_PADDING,
+  GRAPH_ROW_GAP,
+  MAX_GRAPH_ZOOM,
+  MIN_GRAPH_ZOOM,
+} from './graph-layout';
+export type {
+  FullGraphLayout,
+  GraphEdgeLayout,
+  GraphLayerBand,
+  GraphNodeLayout,
+  GraphTransform,
+} from './graph-layout';
+export {
   buildDependencyGraph,
   computeDisabledImpact,
   filterElements,
