@@ -32,7 +32,7 @@ describe('Catalog integrity validation', () => {
     const res = validateCatalogElements(snapshot.elements);
     expect(res.ok).toBe(true);
     if (res.ok) {
-      expect(res.value).toHaveLength(33);
+      expect(res.value).toHaveLength(48);
     }
   });
 
@@ -136,9 +136,13 @@ describe('Dependency DAG engine', () => {
       expect(def1Desc.value).not.toContain('cn-1');
     }
 
-    // Common notions are isolated roots in Wave 3
+    // Common Notion 1 is now used by Prop. I.1 and downstream proofs
     const cn1Desc = getDescendants(graph, 'cn-1');
-    expect(cn1Desc).toEqual({ ok: true, value: [] });
+    expect(cn1Desc.ok).toBe(true);
+    if (cn1Desc.ok) {
+      expect(cn1Desc.value).toContain('prop-I-1');
+      expect(cn1Desc.value).toContain('prop-I-15');
+    }
 
     // Invalid lookups return structured failures without throwing
     expect(getElementById(graph, 'bad')).toMatchObject({ ok: false, code: 'INVALID_ELEMENT_ID' });
@@ -172,7 +176,7 @@ describe('Catalog filtering', () => {
     const elements = dataModule.loadCatalogSnapshot().elements;
 
     const all = filterElements(elements, '', 'all');
-    expect(all.ok && all.value).toHaveLength(33);
+    expect(all.ok && all.value).toHaveLength(48);
 
     const postulates = filterElements(elements, '', 'postulate');
     expect(postulates.ok && postulates.value).toHaveLength(5);

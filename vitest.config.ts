@@ -21,7 +21,7 @@ export default defineConfig({
       reportsDirectory: './docs/coverage/app',
       reporter: ['text', 'html', 'json-summary'],
       include: ['src/data/**/*.ts', 'src/domain/**/*.ts'],
-      exclude: ['src/**/index.ts', 'src/data/types.ts'],
+      exclude: ['src/**/index.ts', 'src/data/types.ts', 'src/data/proof-types.ts', 'src/domain/proof-engine/types.ts'],
       thresholds: {
         lines: 99,
         functions: 99,
