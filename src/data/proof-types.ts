@@ -172,6 +172,91 @@ export interface ProofViewport {
   readonly maxY: number;
 }
 
+/**
+ * Declarative geometric invariant verified numerically against a live {@link SceneState}
+ * using `@euclid/math-core` (powers Wave 5 live verification).
+ */
+export type ProofVerification =
+  | {
+      readonly id: string;
+      readonly label: string;
+      readonly kind: 'equal-segments';
+      readonly a: string;
+      readonly b: string;
+      readonly c: string;
+      readonly d: string;
+      readonly tolerance?: number;
+    }
+  | {
+      readonly id: string;
+      readonly label: string;
+      readonly kind: 'equal-angles';
+      readonly a: string;
+      readonly vertex1: string;
+      readonly b: string;
+      readonly c: string;
+      readonly vertex2: string;
+      readonly d: string;
+      readonly tolerance?: number;
+    }
+  | {
+      readonly id: string;
+      readonly label: string;
+      readonly kind: 'right-angle';
+      readonly a: string;
+      readonly vertex: string;
+      readonly b: string;
+      readonly tolerance?: number;
+    }
+  | {
+      readonly id: string;
+      readonly label: string;
+      readonly kind: 'parallel-lines';
+      readonly a: string;
+      readonly b: string;
+      readonly c: string;
+      readonly d: string;
+      readonly tolerance?: number;
+    }
+  | {
+      readonly id: string;
+      readonly label: string;
+      readonly kind: 'triangle-inequality';
+      readonly a: string;
+      readonly b: string;
+      readonly c: string;
+    }
+  | {
+      readonly id: string;
+      readonly label: string;
+      readonly kind: 'angle-sum-pi';
+      readonly a: string;
+      readonly b: string;
+      readonly c: string;
+      readonly tolerance?: number;
+    }
+  | {
+      readonly id: string;
+      readonly label: string;
+      readonly kind: 'equal-triangle-areas';
+      readonly a1: string;
+      readonly b1: string;
+      readonly c1: string;
+      readonly a2: string;
+      readonly b2: string;
+      readonly c2: string;
+      readonly tolerance?: number;
+    }
+  | {
+      readonly id: string;
+      readonly label: string;
+      readonly kind: 'pythagorean';
+      readonly rightVertex: string;
+      readonly b: string;
+      readonly c: string;
+      readonly tolerance?: number;
+    };
+
 /** Complete algorithmic proof specification attached to a Book I proposition. */
 export interface ProofScript {
   /** Corresponding proposition ID (e.g., `prop-I-1`). */
@@ -190,4 +275,8 @@ export interface ProofScript {
   readonly summaryProof: string;
   /** Traditional closing tag. */
   readonly qed: 'Q.E.F.' | 'Q.E.D.';
+  /** Optional IDs of initial points that users can drag interactively on the canvas. */
+  readonly draggablePointIds?: readonly string[];
+  /** Optional live geometric invariants checked numerically against the active scene. */
+  readonly verifications?: readonly ProofVerification[];
 }

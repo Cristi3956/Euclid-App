@@ -939,14 +939,3 @@ const PROOFS_1_15: Record<string, ProofScript> = {
 
 /** Immutable registry of executable proof scripts for Propositions I.1–I.15. */
 export const BOOK1_PROOFS_1_15: Readonly<Record<string, ProofScript>> = Object.freeze(PROOFS_1_15);
-
-/**
- * Returns the executable proof script attached to a given proposition ID,
- * or `null` when no script exists for that entry.
- *
- * @param id - Proposition identifier (e.g. `prop-I-1`).
- * @returns Immutable {@link ProofScript} or `null`.
- */
-export function getProofScript(id: string): ProofScript | null {
-  return BOOK1_PROOFS_1_15[id] ?? null;
-}
