@@ -17,7 +17,7 @@ import {
 import { ProofCanvas } from './ProofCanvas';
 
 interface ProofPlayerProps {
-  /** Executable proof script for the selected proposition. */
+  /** Executable proof script for the selected entry. */
   readonly script: ProofScript;
   /** Validated dependency DAG used to label cited references. */
   readonly graph: DependencyGraph;
@@ -28,10 +28,13 @@ interface ProofPlayerProps {
 const SPEED_OPTIONS = [0.5, 1, 1.5, 2] as const;
 
 /**
- * Interactive algorithmic proof player pairing the animated draggable compass-and-straightedge
- * canvas, live geometric verifier panel, clickable pseudocode stepper, and playback toolbar.
+ * Interactive algorithmic proof player pairing the continuously animated, draggable
+ * compass-and-straightedge canvas with a live geometric verifier and (for multi-step
+ * scripts) a clickable pseudocode stepper and playback toolbar.
  */
 export function ProofPlayer({ script, graph, onSelectElement }: ProofPlayerProps) {
+  const isSingleStep = script.steps.length <= 1;
+
   const [playback, setPlayback] = useState(() => {
     const init = createPlaybackState(script.steps.length, 1);
     return init.ok
@@ -42,25 +45,28 @@ export function ProofPlayer({ script, graph, onSelectElement }: ProofPlayerProps
   const [pointOverrides, setPointOverrides] = useState<ReadonlyMap<string, Point2D>>(
     () => new Map(),
   );
+  const [animateActiveStep, setAnimateActiveStep] = useState(true);
 
-  // Reset playback and any dragged points cleanly when switching propositions.
+  // Reset playback, animation replay, and dragged points when switching entries.
   useEffect(() => {
     const next = createPlaybackState(script.steps.length, 1);
     if (next.ok) {
       setPlayback(next.value);
     }
     setPointOverrides(new Map());
+    setAnimateActiveStep(true);
   }, [script]);
 
-  // Automatic step advancement timer while playing.
+  // Automatic step advancement timer while playing — paced to let draw animations complete.
   useEffect(() => {
-    if (!playback.isPlaying) return undefined;
-    const delay = getStepIntervalMs(playback.speed, 1350);
+    if (!playback.isPlaying || isSingleStep) return undefined;
+    const delay = getStepIntervalMs(playback.speed, 1750);
     const timer = window.setInterval(() => {
+      setAnimateActiveStep(true);
       setPlayback((prev) => stepForward(prev));
     }, delay);
     return () => window.clearInterval(timer);
-  }, [playback.isPlaying, playback.speed]);
+  }, [playback.isPlaying, playback.speed, isSingleStep]);
 
   const draggableSet = useMemo(
     () => new Set(script.draggablePointIds ?? []),
@@ -80,12 +86,43 @@ export function ProofPlayer({ script, graph, onSelectElement }: ProofPlayerProps
   }, [sceneResult, script.verifications]);
 
   const handlePointDrag = (pointId: string, position: Point2D) => {
+    // Keep dragging instantaneous with zero stroke-draw lag.
+    setAnimateActiveStep(false);
     setPointOverrides((prev) => {
       const next = new Map(prev);
       next.set(pointId, position);
       return next;
     });
   };
+
+  const resetDraggedPoints = () => {
+    setAnimateActiveStep(true);
+    setPointOverrides(new Map());
+  };
+
+  const animationKey = `${script.propositionId}-s${String(playback.stepIndex)}`;
+
+  const canvasBlock = sceneResult.ok ? (
+    <ProofCanvas
+      scene={sceneResult.value}
+      viewport={script.viewport}
+      label={`Step ${String(playback.stepIndex + 1)} of ${String(script.steps.length)}`}
+      draggablePointIds={draggableSet}
+      onPointDrag={draggableSet.size > 0 ? handlePointDrag : undefined}
+      speed={playback.speed}
+      animate={animateActiveStep}
+      animationKey={animationKey}
+    />
+  ) : (
+    <div className="degenerate-warning" role="alert">
+      <strong>Construction guard triggered:</strong> {sceneResult.message}
+      {pointOverrides.size > 0 && (
+        <button type="button" className="playback-btn" onClick={resetDraggedPoints}>
+          Restore valid points
+        </button>
+      )}
+    </div>
+  );
 
   return (
     <section className="proof-player" aria-label="Interactive proof player">
@@ -113,167 +150,160 @@ export function ProofPlayer({ script, graph, onSelectElement }: ProofPlayerProps
             <strong>{Array.from(draggableSet).join(', ')}</strong> to recompute the proof live.
           </span>
           {pointOverrides.size > 0 && (
-            <button
-              type="button"
-              className="playback-btn"
-              onClick={() => setPointOverrides(new Map())}
-            >
+            <button type="button" className="playback-btn" onClick={resetDraggedPoints}>
               Reset Points
             </button>
           )}
         </div>
       )}
 
-      <div className="proof-player__grid">
-        <div className="proof-player__canvas-col">
-          {sceneResult.ok ? (
-            <ProofCanvas
-              scene={sceneResult.value}
-              viewport={script.viewport}
-              label={`Step ${String(playback.stepIndex + 1)} of ${String(script.steps.length)}`}
-              draggablePointIds={draggableSet}
-              onPointDrag={draggableSet.size > 0 ? handlePointDrag : undefined}
-            />
-          ) : (
-            <div className="degenerate-warning" role="alert">
-              <strong>Construction guard triggered:</strong> {sceneResult.message}
-              {pointOverrides.size > 0 && (
-                <button
-                  type="button"
-                  className="playback-btn"
-                  onClick={() => setPointOverrides(new Map())}
-                >
-                  Restore valid points
-                </button>
-              )}
+      {isSingleStep ? (
+        <div className="proof-player__single">{canvasBlock}</div>
+      ) : (
+        <div className="proof-player__grid">
+          <div className="proof-player__canvas-col">
+            {canvasBlock}
+
+            {/* Playback controls bar (multi-step scripts only) */}
+            <div className="playback-bar" role="group" aria-label="Proof animation controls">
+              <button
+                type="button"
+                className="playback-btn"
+                onClick={() => {
+                  setAnimateActiveStep(true);
+                  setPlayback((prev) => resetPlayback(prev));
+                }}
+                title="Reset to step 1"
+                aria-label="Reset proof"
+              >
+                |◀
+              </button>
+              <button
+                type="button"
+                className="playback-btn"
+                onClick={() => {
+                  setAnimateActiveStep(true);
+                  setPlayback((prev) => stepBackward(prev));
+                }}
+                disabled={playback.stepIndex <= 0}
+                title="Previous step"
+                aria-label="Previous step"
+              >
+                ◀
+              </button>
+              <button
+                type="button"
+                className="playback-btn playback-btn--primary"
+                onClick={() => {
+                  setAnimateActiveStep(true);
+                  setPlayback((prev) => togglePlaying(prev));
+                }}
+                aria-label={playback.isPlaying ? 'Pause proof animation' : 'Play proof animation'}
+              >
+                {playback.isPlaying ? 'Pause' : 'Play'}
+              </button>
+              <button
+                type="button"
+                className="playback-btn"
+                onClick={() => {
+                  setAnimateActiveStep(true);
+                  setPlayback((prev) => stepForward(prev));
+                }}
+                disabled={playback.stepIndex >= playback.totalSteps - 1}
+                title="Next step"
+                aria-label="Next step"
+              >
+                ▶
+              </button>
+
+              <input
+                type="range"
+                className="playback-scrubber"
+                min={0}
+                max={Math.max(0, playback.totalSteps - 1)}
+                value={Math.max(0, playback.stepIndex)}
+                onChange={(event) => {
+                  const index = Number(event.target.value);
+                  setAnimateActiveStep(true);
+                  setPlayback((prev) => ({
+                    ...jumpToStep(prev, index),
+                    isPlaying: false,
+                  }));
+                }}
+                aria-label="Scrub proof step"
+              />
+
+              <select
+                className="playback-speed"
+                value={playback.speed}
+                onChange={(event) => {
+                  const next = setPlaybackSpeed(playback, Number(event.target.value));
+                  if (next.ok) setPlayback(next.value);
+                }}
+                aria-label="Playback speed"
+              >
+                {SPEED_OPTIONS.map((spd) => (
+                  <option key={spd} value={spd}>
+                    {spd}×
+                  </option>
+                ))}
+              </select>
             </div>
-          )}
-
-          {/* Playback controls bar */}
-          <div className="playback-bar" role="group" aria-label="Proof animation controls">
-            <button
-              type="button"
-              className="playback-btn"
-              onClick={() => setPlayback((prev) => resetPlayback(prev))}
-              title="Reset to step 1"
-              aria-label="Reset proof"
-            >
-              |◀
-            </button>
-            <button
-              type="button"
-              className="playback-btn"
-              onClick={() => setPlayback((prev) => stepBackward(prev))}
-              disabled={playback.stepIndex <= 0}
-              title="Previous step"
-              aria-label="Previous step"
-            >
-              ◀
-            </button>
-            <button
-              type="button"
-              className="playback-btn playback-btn--primary"
-              onClick={() => setPlayback((prev) => togglePlaying(prev))}
-              aria-label={playback.isPlaying ? 'Pause proof animation' : 'Play proof animation'}
-            >
-              {playback.isPlaying ? 'Pause' : 'Play'}
-            </button>
-            <button
-              type="button"
-              className="playback-btn"
-              onClick={() => setPlayback((prev) => stepForward(prev))}
-              disabled={playback.stepIndex >= playback.totalSteps - 1}
-              title="Next step"
-              aria-label="Next step"
-            >
-              ▶
-            </button>
-
-            <input
-              type="range"
-              className="playback-scrubber"
-              min={0}
-              max={Math.max(0, playback.totalSteps - 1)}
-              value={Math.max(0, playback.stepIndex)}
-              onChange={(event) => {
-                const index = Number(event.target.value);
-                setPlayback((prev) => ({
-                  ...jumpToStep(prev, index),
-                  isPlaying: false,
-                }));
-              }}
-              aria-label="Scrub proof step"
-            />
-
-            <select
-              className="playback-speed"
-              value={playback.speed}
-              onChange={(event) => {
-                const next = setPlaybackSpeed(playback, Number(event.target.value));
-                if (next.ok) setPlayback(next.value);
-              }}
-              aria-label="Playback speed"
-            >
-              {SPEED_OPTIONS.map((spd) => (
-                <option key={spd} value={spd}>
-                  {spd}×
-                </option>
-              ))}
-            </select>
           </div>
+
+          {/* Algorithmic pseudocode stepper (multi-step scripts only) */}
+          <ol className="algo-stepper" aria-label="Algorithm steps">
+            {script.steps.map((step, index) => {
+              const isCurrent = index === playback.stepIndex;
+              const isDone = index < playback.stepIndex;
+              const classes = ['algo-step'];
+              if (isCurrent) classes.push('algo-step--current');
+              if (isDone) classes.push('algo-step--done');
+
+              return (
+                <li key={step.number} className={classes.join(' ')}>
+                  <button
+                    type="button"
+                    className="algo-step__btn"
+                    onClick={() => {
+                      setAnimateActiveStep(true);
+                      setPlayback((prev) => ({
+                        ...jumpToStep(prev, index),
+                        isPlaying: false,
+                      }));
+                    }}
+                  >
+                    <div className="algo-step__head">
+                      <span className="algo-step__num">Step {step.number}</span>
+                      <span className="algo-step__title">{step.title}</span>
+                    </div>
+                    <code className="algo-step__code">{step.pseudocode}</code>
+                    <span className="algo-step__just">{step.justification}</span>
+                  </button>
+                  {step.citedIds.length > 0 && (
+                    <div className="algo-step__cites">
+                      {step.citedIds.map((citeId) => {
+                        const target = graph.nodesById.get(citeId);
+                        if (!target) return null;
+                        return (
+                          <button
+                            key={citeId}
+                            type="button"
+                            className="cite-tag"
+                            onClick={() => onSelectElement(citeId)}
+                          >
+                            {target.code}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
         </div>
-
-        {/* Algorithmic pseudocode stepper */}
-        <ol className="algo-stepper" aria-label="Algorithm steps">
-          {script.steps.map((step, index) => {
-            const isCurrent = index === playback.stepIndex;
-            const isDone = index < playback.stepIndex;
-            const classes = ['algo-step'];
-            if (isCurrent) classes.push('algo-step--current');
-            if (isDone) classes.push('algo-step--done');
-
-            return (
-              <li key={step.number} className={classes.join(' ')}>
-                <button
-                  type="button"
-                  className="algo-step__btn"
-                  onClick={() =>
-                    setPlayback((prev) => ({
-                      ...jumpToStep(prev, index),
-                      isPlaying: false,
-                    }))
-                  }
-                >
-                  <div className="algo-step__head">
-                    <span className="algo-step__num">Step {step.number}</span>
-                    <span className="algo-step__title">{step.title}</span>
-                  </div>
-                  <code className="algo-step__code">{step.pseudocode}</code>
-                  <span className="algo-step__just">{step.justification}</span>
-                </button>
-                {step.citedIds.length > 0 && (
-                  <div className="algo-step__cites">
-                    {step.citedIds.map((citeId) => {
-                      const target = graph.nodesById.get(citeId);
-                      if (!target) return null;
-                      return (
-                        <button
-                          key={citeId}
-                          type="button"
-                          className="cite-tag"
-                          onClick={() => onSelectElement(citeId)}
-                        >
-                          {target.code}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </div>
+      )}
 
       {/* Live geometric verifier panel */}
       {verifications.length > 0 && (

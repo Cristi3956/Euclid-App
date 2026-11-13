@@ -795,6 +795,99 @@ body,
   display: block;
 }
 
+.proof-player__single {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+@keyframes proofMaskDraw {
+  from {
+    stroke-dashoffset: var(--proof-len, 20);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes proofStrokeDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes proofPolyReveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes proofPointPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.proof-draw-mask {
+  stroke-dashoffset: var(--proof-len, 20);
+  animation-name: proofMaskDraw;
+  animation-timing-function: cubic-bezier(0.25, 0.75, 0.35, 1);
+  animation-fill-mode: forwards;
+}
+
+.proof-stroke-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation-name: proofStrokeDraw;
+  animation-timing-function: cubic-bezier(0.25, 0.75, 0.35, 1);
+  animation-fill-mode: forwards;
+}
+
+.proof-poly-reveal {
+  opacity: 0;
+  animation-name: proofPolyReveal;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+
+.proof-point-pop {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-name: proofPointPop;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proof-draw-mask,
+  .proof-stroke-draw {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+
+  .proof-poly-reveal,
+  .proof-point-pop {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+
 @keyframes proofFadeIn {
   from {
     opacity: 0.2;
