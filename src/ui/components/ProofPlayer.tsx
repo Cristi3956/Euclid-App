@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import type { Point2D } from '@euclid/math-core';
 import {
   createPlaybackState,
   executeProofUpTo,
@@ -9,6 +10,7 @@ import {
   stepBackward,
   stepForward,
   togglePlaying,
+  verifyScene,
   type DependencyGraph,
   type ProofScript,
 } from '../../domain';
@@ -26,8 +28,8 @@ interface ProofPlayerProps {
 const SPEED_OPTIONS = [0.5, 1, 1.5, 2] as const;
 
 /**
- * Interactive algorithmic proof player pairing the animated SVG compass-and-straightedge
- * construction canvas with a clickable pseudocode stepper and playback toolbar.
+ * Interactive algorithmic proof player pairing the animated draggable compass-and-straightedge
+ * canvas, live geometric verifier panel, clickable pseudocode stepper, and playback toolbar.
  */
 export function ProofPlayer({ script, graph, onSelectElement }: ProofPlayerProps) {
   const [playback, setPlayback] = useState(() => {
@@ -37,12 +39,17 @@ export function ProofPlayer({ script, graph, onSelectElement }: ProofPlayerProps
       : { stepIndex: 0, totalSteps: script.steps.length, isPlaying: false, speed: 1 };
   });
 
-  // Reset playback cleanly whenever the user switches to a different proposition.
+  const [pointOverrides, setPointOverrides] = useState<ReadonlyMap<string, Point2D>>(
+    () => new Map(),
+  );
+
+  // Reset playback and any dragged points cleanly when switching propositions.
   useEffect(() => {
     const next = createPlaybackState(script.steps.length, 1);
     if (next.ok) {
       setPlayback(next.value);
     }
+    setPointOverrides(new Map());
   }, [script]);
 
   // Automatic step advancement timer while playing.
@@ -55,12 +62,30 @@ export function ProofPlayer({ script, graph, onSelectElement }: ProofPlayerProps
     return () => window.clearInterval(timer);
   }, [playback.isPlaying, playback.speed]);
 
-  const sceneResult = useMemo(
-    () => executeProofUpTo(script, playback.stepIndex),
-    [script, playback.stepIndex],
+  const draggableSet = useMemo(
+    () => new Set(script.draggablePointIds ?? []),
+    [script.draggablePointIds],
   );
 
-  const activeStep = script.steps[playback.stepIndex] ?? script.steps[0];
+  const sceneResult = useMemo(
+    () => executeProofUpTo(script, playback.stepIndex, pointOverrides),
+    [script, playback.stepIndex, pointOverrides],
+  );
+
+  const verifications = useMemo(() => {
+    if (!sceneResult.ok || !script.verifications || script.verifications.length === 0) {
+      return [];
+    }
+    return verifyScene(sceneResult.value, script.verifications);
+  }, [sceneResult, script.verifications]);
+
+  const handlePointDrag = (pointId: string, position: Point2D) => {
+    setPointOverrides((prev) => {
+      const next = new Map(prev);
+      next.set(pointId, position);
+      return next;
+    });
+  };
 
   return (
     <section className="proof-player" aria-label="Interactive proof player">
@@ -77,6 +102,24 @@ export function ProofPlayer({ script, graph, onSelectElement }: ProofPlayerProps
         </div>
       </div>
 
+      {draggableSet.size > 0 && (
+        <div className="drag-hint-bar">
+          <span>
+            Interactive: drag highlighted point{draggableSet.size > 1 ? 's' : ''}{' '}
+            <strong>{Array.from(draggableSet).join(', ')}</strong> to recompute the proof live.
+          </span>
+          {pointOverrides.size > 0 && (
+            <button
+              type="button"
+              className="playback-btn"
+              onClick={() => setPointOverrides(new Map())}
+            >
+              Reset Points
+            </button>
+          )}
+        </div>
+      )}
+
       <div className="proof-player__grid">
         <div className="proof-player__canvas-col">
           {sceneResult.ok ? (
@@ -84,10 +127,21 @@ export function ProofPlayer({ script, graph, onSelectElement }: ProofPlayerProps
               scene={sceneResult.value}
               viewport={script.viewport}
               label={`Step ${String(playback.stepIndex + 1)} of ${String(script.steps.length)}`}
+              draggablePointIds={draggableSet}
+              onPointDrag={draggableSet.size > 0 ? handlePointDrag : undefined}
             />
           ) : (
-            <div className="master-column__error" role="alert">
-              {sceneResult.message}
+            <div className="degenerate-warning" role="alert">
+              <strong>Construction guard triggered:</strong> {sceneResult.message}
+              {pointOverrides.size > 0 && (
+                <button
+                  type="button"
+                  className="playback-btn"
+                  onClick={() => setPointOverrides(new Map())}
+                >
+                  Restore valid points
+                </button>
+              )}
             </div>
           )}
 
@@ -217,15 +271,31 @@ export function ProofPlayer({ script, graph, onSelectElement }: ProofPlayerProps
         </ol>
       </div>
 
-      {activeStep && (
-        <div className="proof-summary-box">
-          <div className="proof-summary-box__header">
-            <span>Classical Proof Summary</span>
-            <span className="qed-seal">{script.qed}</span>
+      {/* Live geometric verifier panel */}
+      {verifications.length > 0 && (
+        <div className="verifier-panel" aria-label="Live geometric verification">
+          <h4 className="verifier-panel__heading">Live Geometric Verification (@euclid/math-core)</h4>
+          <div className="verifier-grid">
+            {verifications.map((item) => (
+              <div key={item.id} className={`verifier-row verifier-row--${item.status}`}>
+                <span className="verifier-row__badge">
+                  {item.status === 'pass' ? 'PASS' : item.status === 'fail' ? 'FAIL' : 'WAIT'}
+                </span>
+                <span className="verifier-row__label">{item.label}</span>
+                <span className="verifier-row__detail">{item.detail}</span>
+              </div>
+            ))}
           </div>
-          <p className="detail-body-text">{script.summaryProof}</p>
         </div>
       )}
+
+      <div className="proof-summary-box">
+        <div className="proof-summary-box__header">
+          <span>Classical Proof Summary</span>
+          <span className="qed-seal">{script.qed}</span>
+        </div>
+        <p className="detail-body-text">{script.summaryProof}</p>
+      </div>
     </section>
   );
 }

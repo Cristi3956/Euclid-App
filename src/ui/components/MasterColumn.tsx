@@ -1,5 +1,11 @@
 import type { EuclidElement } from '../../data';
-import type { CatalogSummary, DependencyGraph, GraphLayer, KindFilter } from '../../domain';
+import type {
+  CatalogSummary,
+  DependencyGraph,
+  DisabledImpactReport,
+  GraphLayer,
+  KindFilter,
+} from '../../domain';
 
 /** Master view display mode. */
 export type MasterViewMode = 'tree' | 'list';
@@ -21,16 +27,19 @@ interface MasterColumnProps {
   readonly kindFilter: KindFilter;
   /** Active master view layout (`tree` or `list`). */
   readonly viewMode: MasterViewMode;
-  /** Currently selected entry identifier, or `null` for Plate 0 overview. */
+  /** Currently selected entry identifier, or `null` for Book I overview. */
   readonly selectedId: string | null;
   /** Direct & transitive prerequisite IDs of `selectedId`. */
   readonly ancestorIds: ReadonlySet<string>;
   /** Direct & transitive dependent IDs of `selectedId`. */
   readonly descendantIds: ReadonlySet<string>;
+  /** Current disabled-axiom cascading impact report. */
+  readonly impact: DisabledImpactReport;
   readonly onQueryChange: (value: string) => void;
   readonly onKindFilterChange: (filter: KindFilter) => void;
   readonly onViewModeChange: (mode: MasterViewMode) => void;
   readonly onSelectElement: (id: string | null) => void;
+  readonly onClearDisabled: () => void;
 }
 
 const FILTER_OPTIONS: readonly { readonly value: KindFilter; readonly label: string }[] = [
@@ -49,7 +58,8 @@ function kindBadgeClass(kind: EuclidElement['kind']): string {
 /**
  * Left-hand master column following the assignment wireframe:
  * pinned sub-header (search, category pills, view toggle), scrollable
- * hierarchical dependency tree or flat list, and pinned sub-footer.
+ * hierarchical dependency tree or flat list with live impact highlighting,
+ * and pinned sub-footer.
  */
 export function MasterColumn({
   summary,
@@ -63,13 +73,17 @@ export function MasterColumn({
   selectedId,
   ancestorIds,
   descendantIds,
+  impact,
   onQueryChange,
   onKindFilterChange,
   onViewModeChange,
   onSelectElement,
+  onClearDisabled,
 }: MasterColumnProps) {
   const renderEntryCard = (element: EuclidElement) => {
     const isSelected = element.id === selectedId;
+    const isDisabled = impact.disabledIds.has(element.id);
+    const isBroken = impact.brokenIds.has(element.id);
     const isAncestor = !isSelected && ancestorIds.has(element.id);
     const isDescendant = !isSelected && descendantIds.has(element.id);
     const prereqCount = graph.prerequisites.get(element.id)?.length ?? 0;
@@ -77,8 +91,10 @@ export function MasterColumn({
 
     const classes = ['entry-card'];
     if (isSelected) classes.push('entry-card--selected');
-    if (isAncestor) classes.push('entry-card--ancestor');
-    if (isDescendant) classes.push('entry-card--descendant');
+    if (isDisabled) classes.push('entry-card--disabled');
+    else if (isBroken) classes.push('entry-card--broken');
+    else if (isAncestor) classes.push('entry-card--ancestor');
+    else if (isDescendant) classes.push('entry-card--descendant');
 
     return (
       <button
@@ -94,11 +110,15 @@ export function MasterColumn({
           </span>
         </div>
         <span className="entry-card__title">{element.title}</span>
-        {(isAncestor || isDescendant) && (
+        {isDisabled ? (
+          <span className="entry-card__relation entry-card__relation--broken">Disabled axiom</span>
+        ) : isBroken ? (
+          <span className="entry-card__relation entry-card__relation--broken">Broken dependency</span>
+        ) : (isAncestor || isDescendant) ? (
           <span className="entry-card__relation">
             {isAncestor ? 'Prerequisite ancestor' : 'Dependent descendant'}
           </span>
-        )}
+        ) : null}
       </button>
     );
   };
@@ -131,7 +151,7 @@ export function MasterColumn({
           className="master-column__search"
           value={queryInput}
           onChange={(event) => onQueryChange(event.target.value)}
-          placeholder="Filter definitions, postulates, C.N. ..."
+          placeholder="Search Book I entries (e.g. Pythagoras, I.47)..."
           aria-label="Filter Euclid elements"
         />
         {searchError && (
@@ -158,6 +178,17 @@ export function MasterColumn({
             );
           })}
         </div>
+
+        {impact.disabledIds.size > 0 && (
+          <div className="impact-strip" role="status">
+            <span>
+              {impact.disabledIds.size} disabled · {impact.brokenIds.size} broken
+            </span>
+            <button type="button" className="impact-strip__btn" onClick={onClearDisabled}>
+              Restore all
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="master-column__scroll">
@@ -185,7 +216,7 @@ export function MasterColumn({
                 <h3 className="tree-layer__heading">
                   {layer.depth === 0
                     ? 'Layer 0 · Primal Roots'
-                    : `Layer ${String(layer.depth)} · Derived Foundations`}
+                    : `Layer ${String(layer.depth)} · Derived`}
                   <span>{layer.elements.length}</span>
                 </h3>
                 <div className="tree-layer__nodes">
@@ -207,7 +238,11 @@ export function MasterColumn({
             ? `${summary.totalElements} nodes`
             : `${filteredElements.length} / ${summary.totalElements} nodes`}
         </span>
-        <span>{summary.totalDependencies} edges</span>
+        <span>
+          {impact.disabledIds.size > 0
+            ? `${impact.intactPropositions}/${impact.totalPropositions} props intact`
+            : `${summary.totalDependencies} edges`}
+        </span>
       </div>
     </aside>
   );

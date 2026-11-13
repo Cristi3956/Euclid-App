@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  computeDisabledImpact,
   filterElements,
   getAncestors,
   getDescendants,
@@ -23,6 +24,7 @@ export function App() {
   const [kindFilter, setKindFilter] = useState<KindFilter>('all');
   const [viewMode, setViewMode] = useState<MasterViewMode>('tree');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [disabledIds, setDisabledIds] = useState<ReadonlySet<string>>(() => new Set());
 
   const filterResult = useMemo(
     () => filterElements(overview.elements, queryInput, kindFilter),
@@ -58,6 +60,22 @@ export function App() {
   const ancestorSet = useMemo(() => new Set(ancestors), [ancestors]);
   const descendantSet = useMemo(() => new Set(descendants), [descendants]);
 
+  const impact = useMemo(
+    () => computeDisabledImpact(overview.graph, disabledIds),
+    [overview.graph, disabledIds],
+  );
+
+  const toggleDisabled = (id: string) => {
+    setDisabledIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const clearDisabled = () => setDisabledIds(new Set());
+
   return (
     <div className="app-shell">
       <AppHeader
@@ -78,10 +96,12 @@ export function App() {
           selectedId={selectedElement?.id ?? null}
           ancestorIds={ancestorSet}
           descendantIds={descendantSet}
+          impact={impact}
           onQueryChange={setQueryInput}
           onKindFilterChange={setKindFilter}
           onViewModeChange={setViewMode}
           onSelectElement={setSelectedId}
+          onClearDisabled={clearDisabled}
         />
         <DetailPane
           overview={overview}
@@ -89,7 +109,10 @@ export function App() {
           graph={overview.graph}
           ancestors={ancestors}
           descendants={descendants}
+          impact={impact}
           onSelectElement={setSelectedId}
+          onToggleDisabled={toggleDisabled}
+          onClearDisabled={clearDisabled}
         />
       </div>
       <AppFooter

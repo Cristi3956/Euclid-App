@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import type { Point2D } from '@euclid/math-core';
 import type { AccentTint, ProofViewport, SceneAngleMark, SceneState, StrokeStyle } from '../../domain';
 
@@ -8,6 +9,10 @@ interface ProofCanvasProps {
   readonly viewport: ProofViewport;
   /** Accessible description of the active step. */
   readonly label: string;
+  /** Optional IDs of free initial points that support interactive pointer dragging. */
+  readonly draggablePointIds?: ReadonlySet<string> | undefined;
+  /** Callback fired while dragging a free point with clamped math coordinates. */
+  readonly onPointDrag?: ((pointId: string, position: Point2D) => void) | undefined;
 }
 
 const TINT_FILL: Readonly<Record<AccentTint, string>> = {
@@ -104,19 +109,57 @@ function clipLine(a: number, b: number, c: number, vp: ProofViewport): [Point2D,
 
 /**
  * Interactive SVG compass-and-straightedge canvas that renders any {@link SceneState}
- * produced by the Domain proof interpreter with active-step highlights.
+ * produced by the Domain proof interpreter with active-step highlights and draggable free points.
  */
-export function ProofCanvas({ scene, viewport, label }: ProofCanvasProps) {
+export function ProofCanvas({
+  scene,
+  viewport,
+  label,
+  draggablePointIds,
+  onPointDrag,
+}: ProofCanvasProps) {
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+
   const width = viewport.maxX - viewport.minX;
   const height = viewport.maxY - viewport.minY;
   const unit = Math.max(width, height) / 10;
 
+  const clientToWorld = (clientX: number, clientY: number): Point2D | null => {
+    const svg = svgRef.current;
+    if (!svg) return null;
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return null;
+    const pt = svg.createSVGPoint();
+    pt.x = clientX;
+    pt.y = clientY;
+    const transformed = pt.matrixTransform(ctm.inverse());
+    const clampedX = Math.max(viewport.minX + 0.15, Math.min(viewport.maxX - 0.15, transformed.x));
+    const clampedY = Math.max(viewport.minY + 0.15, Math.min(viewport.maxY - 0.15, -transformed.y));
+    return { x: clampedX, y: clampedY };
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
+    if (!draggingId || !onPointDrag) return;
+    const world = clientToWorld(event.clientX, event.clientY);
+    if (world) {
+      onPointDrag(draggingId, world);
+    }
+  };
+
+  const stopDragging = () => setDraggingId(null);
+
   return (
     <div className="proof-canvas-wrap" aria-label={label}>
       <svg
-        className="proof-canvas"
+        ref={svgRef}
+        className={`proof-canvas${draggingId ? ' proof-canvas--dragging' : ''}`}
         viewBox={`${viewport.minX} ${toSvgY(viewport.maxY)} ${width} ${height}`}
         role="img"
+        onPointerMove={handlePointerMove}
+        onPointerUp={stopDragging}
+        onPointerLeave={stopDragging}
+        onPointerCancel={stopDragging}
       >
         {/* Shaded polygons */}
         {scene.polygons.map((poly) => {
@@ -251,26 +294,52 @@ export function ProofCanvas({ scene, viewport, label }: ProofCanvasProps) {
           );
         })}
 
-        {/* Points and serif vertex labels */}
+        {/* Points and draggable handles */}
         {Array.from(scene.points.values()).map((pt) => {
           const isActive = scene.activeIds.has(pt.id);
+          const isDraggable = Boolean(onPointDrag && draggablePointIds?.has(pt.id));
+
           return (
-            <g key={pt.id} className={isActive ? 'proof-fade-in' : undefined}>
+            <g
+              key={pt.id}
+              className={`${isActive ? 'proof-fade-in ' : ''}${isDraggable ? 'draggable-point' : ''}`}
+              onPointerDown={
+                isDraggable
+                  ? (event) => {
+                      event.preventDefault();
+                      event.currentTarget.setPointerCapture?.(event.pointerId);
+                      setDraggingId(pt.id);
+                    }
+                  : undefined
+              }
+            >
+              {isDraggable && (
+                <circle
+                  cx={pt.position.x}
+                  cy={toSvgY(pt.position.y)}
+                  r={unit * 0.22}
+                  fill="rgba(155, 107, 47, 0.16)"
+                  stroke="#9b6b2f"
+                  strokeWidth={1.2}
+                  strokeDasharray="2 2"
+                  vectorEffect="non-scaling-stroke"
+                />
+              )}
               <circle
                 cx={pt.position.x}
                 cy={toSvgY(pt.position.y)}
-                r={isActive ? unit * 0.11 : unit * 0.08}
-                fill={isActive ? '#9b6b2f' : '#1b365d'}
+                r={isActive || isDraggable ? unit * 0.11 : unit * 0.08}
+                fill={isDraggable ? '#9b6b2f' : isActive ? '#9b6b2f' : '#1b365d'}
                 stroke="#f6f1e4"
                 strokeWidth={unit * 0.025}
               />
               <text
-                x={pt.position.x + unit * 0.14}
-                y={toSvgY(pt.position.y) - unit * 0.12}
+                x={pt.position.x + unit * 0.15}
+                y={toSvgY(pt.position.y) - unit * 0.13}
                 fontSize={unit * 0.34}
                 fontFamily="Georgia, serif"
                 fontWeight="700"
-                fill={isActive ? '#7b4f18' : '#1b365d'}
+                fill={isDraggable ? '#7b4f18' : isActive ? '#7b4f18' : '#1b365d'}
               >
                 {pt.label}
               </text>
