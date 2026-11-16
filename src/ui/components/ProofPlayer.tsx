@@ -68,6 +68,21 @@ export function ProofPlayer({ script, graph, onSelectElement }: ProofPlayerProps
     return () => window.clearInterval(timer);
   }, [playback.isPlaying, playback.speed, isSingleStep]);
 
+  // Respond to global proof keyboard shortcuts (Space, ArrowLeft, ArrowRight, R).
+  useEffect(() => {
+    if (isSingleStep) return undefined;
+    const onShortcut = (event: Event) => {
+      const action = (event as CustomEvent<string>).detail;
+      setAnimateActiveStep(true);
+      if (action === 'toggle-play') setPlayback((prev) => togglePlaying(prev));
+      else if (action === 'prev-step') setPlayback((prev) => stepBackward(prev));
+      else if (action === 'next-step') setPlayback((prev) => stepForward(prev));
+      else if (action === 'reset') setPlayback((prev) => resetPlayback(prev));
+    };
+    window.addEventListener('euclid-proof-shortcut', onShortcut);
+    return () => window.removeEventListener('euclid-proof-shortcut', onShortcut);
+  }, [isSingleStep]);
+
   const draggableSet = useMemo(
     () => new Set(script.draggablePointIds ?? []),
     [script.draggablePointIds],

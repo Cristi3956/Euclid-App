@@ -14,6 +14,10 @@ import { AppHeader, type UiTheme } from './components/AppHeader';
 import { DetailPane } from './components/DetailPane';
 import { FullGraphExplorer } from './components/FullGraphExplorer';
 import { MasterColumn, type MasterViewMode } from './components/MasterColumn';
+import { SandboxWorkspace } from './components/SandboxWorkspace';
+import { ShortcutsPopover } from './components/ShortcutsPopover';
+
+type ActivePanel = 'detail' | 'graph' | 'sandbox';
 
 /** Reads saved theme preference safely without risking storage errors. */
 function readInitialTheme(): UiTheme {
@@ -25,9 +29,16 @@ function readInitialTheme(): UiTheme {
   }
 }
 
+/** Returns `true` when keyboard focus sits inside an editable form control. */
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
+}
+
 /**
- * Root presentation component composing the fixed header/footer and
- * scrollable master/detail workspace strictly via the Domain tier API.
+ * Root presentation component composing the fixed header/footer, scrollable master/detail
+ * workspace, Full Graph Explorer, Sandbox, and global keyboard shortcuts.
  */
 export function App() {
   const overview = useMemo(() => getWorkspaceOverview(), []);
@@ -36,7 +47,8 @@ export function App() {
   const [viewMode, setViewMode] = useState<MasterViewMode>('tree');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [disabledIds, setDisabledIds] = useState<ReadonlySet<string>>(() => new Set());
-  const [showFullGraph, setShowFullGraph] = useState(false);
+  const [activePanel, setActivePanel] = useState<ActivePanel>('detail');
+  const [showShortcuts, setShowShortcuts] = useState(false);
   const [theme, setTheme] = useState<UiTheme>(readInitialTheme);
 
   useEffect(() => {
@@ -49,6 +61,44 @@ export function App() {
   }, [theme]);
 
   const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+
+  // Global keyboard shortcuts (automatically ignored while typing inside inputs/selects).
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (isEditableTarget(event.target)) return;
+
+      const key = event.key;
+      if (key === '?') {
+        event.preventDefault();
+        setShowShortcuts((prev) => !prev);
+      } else if (key === 'Escape' && showShortcuts) {
+        setShowShortcuts(false);
+      } else if (key === 'g' || key === 'G') {
+        event.preventDefault();
+        setActivePanel((prev) => (prev === 'graph' ? 'detail' : 'graph'));
+      } else if (key === 's' || key === 'S') {
+        event.preventDefault();
+        setActivePanel((prev) => (prev === 'sandbox' ? 'detail' : 'sandbox'));
+      } else if (key === 't' || key === 'T') {
+        event.preventDefault();
+        setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+      } else if (activePanel === 'detail') {
+        if (key === ' ') {
+          event.preventDefault();
+          window.dispatchEvent(new CustomEvent('euclid-proof-shortcut', { detail: 'toggle-play' }));
+        } else if (key === 'ArrowLeft') {
+          window.dispatchEvent(new CustomEvent('euclid-proof-shortcut', { detail: 'prev-step' }));
+        } else if (key === 'ArrowRight') {
+          window.dispatchEvent(new CustomEvent('euclid-proof-shortcut', { detail: 'next-step' }));
+        } else if (key === 'r' || key === 'R') {
+          window.dispatchEvent(new CustomEvent('euclid-proof-shortcut', { detail: 'reset' }));
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activePanel, showShortcuts]);
 
   const filterResult = useMemo(
     () => filterElements(overview.elements, queryInput, kindFilter),
@@ -102,7 +152,7 @@ export function App() {
 
   const handleSelectElement = (id: string | null) => {
     setSelectedId(id);
-    setShowFullGraph(false);
+    setActivePanel('detail');
   };
 
   return (
@@ -127,15 +177,18 @@ export function App() {
           ancestorIds={ancestorSet}
           descendantIds={descendantSet}
           impact={impact}
-          showFullGraph={showFullGraph}
+          showFullGraph={activePanel === 'graph'}
+          showSandbox={activePanel === 'sandbox'}
           onQueryChange={setQueryInput}
           onKindFilterChange={setKindFilter}
           onViewModeChange={setViewMode}
           onSelectElement={handleSelectElement}
-          onToggleFullGraph={() => setShowFullGraph((prev) => !prev)}
+          onToggleFullGraph={() => setActivePanel((p) => (p === 'graph' ? 'detail' : 'graph'))}
+          onToggleSandbox={() => setActivePanel((p) => (p === 'sandbox' ? 'detail' : 'sandbox'))}
           onClearDisabled={clearDisabled}
         />
-        {showFullGraph ? (
+
+        {activePanel === 'graph' ? (
           <FullGraphExplorer
             graph={overview.graph}
             selectedId={selectedElement?.id ?? null}
@@ -143,8 +196,10 @@ export function App() {
             onSelectElement={handleSelectElement}
             onToggleDisabled={toggleDisabled}
             onClearDisabled={clearDisabled}
-            onClose={() => setShowFullGraph(false)}
+            onClose={() => setActivePanel('detail')}
           />
+        ) : activePanel === 'sandbox' ? (
+          <SandboxWorkspace onClose={() => setActivePanel('detail')} />
         ) : (
           <DetailPane
             overview={overview}
@@ -156,14 +211,19 @@ export function App() {
             onSelectElement={handleSelectElement}
             onToggleDisabled={toggleDisabled}
             onClearDisabled={clearDisabled}
-            onOpenFullGraph={() => setShowFullGraph(true)}
+            onOpenFullGraph={() => setActivePanel('graph')}
+            onOpenSandbox={() => setActivePanel('sandbox')}
           />
         )}
       </div>
+
       <AppFooter
         mathEngine={overview.summary.mathEngine}
         edition={overview.summary.edition}
+        onToggleShortcuts={() => setShowShortcuts((prev) => !prev)}
       />
+
+      {showShortcuts && <ShortcutsPopover onClose={() => setShowShortcuts(false)} />}
     </div>
   );
 }

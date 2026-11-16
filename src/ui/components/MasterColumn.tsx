@@ -37,11 +37,14 @@ interface MasterColumnProps {
   readonly impact: DisabledImpactReport;
   /** Whether the full interactive Book I graph explorer is currently visible. */
   readonly showFullGraph: boolean;
+  /** Whether the free-form Compass & Straightedge Sandbox is currently visible. */
+  readonly showSandbox: boolean;
   readonly onQueryChange: (value: string) => void;
   readonly onKindFilterChange: (filter: KindFilter) => void;
   readonly onViewModeChange: (mode: MasterViewMode) => void;
   readonly onSelectElement: (id: string | null) => void;
   readonly onToggleFullGraph: () => void;
+  readonly onToggleSandbox: () => void;
   readonly onClearDisabled: () => void;
 }
 
@@ -78,11 +81,13 @@ export function MasterColumn({
   descendantIds,
   impact,
   showFullGraph,
+  showSandbox,
   onQueryChange,
   onKindFilterChange,
   onViewModeChange,
   onSelectElement,
   onToggleFullGraph,
+  onToggleSandbox,
   onClearDisabled,
 }: MasterColumnProps) {
   const renderEntryCard = (element: EuclidElement) => {
@@ -154,9 +159,17 @@ export function MasterColumn({
               type="button"
               className={`graph-launch-btn${showFullGraph ? ' graph-launch-btn--active' : ''}`}
               onClick={onToggleFullGraph}
-              title="Open full zoomable Book I dependency graph"
+              title="Open full zoomable Book I dependency graph (G)"
             >
               Graph
+            </button>
+            <button
+              type="button"
+              className={`graph-launch-btn${showSandbox ? ' graph-launch-btn--active' : ''}`}
+              onClick={onToggleSandbox}
+              title="Open Compass & Straightedge Sandbox (S)"
+            >
+              Sandbox
             </button>
           </div>
         </div>

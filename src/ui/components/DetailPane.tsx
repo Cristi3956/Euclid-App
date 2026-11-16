@@ -24,6 +24,8 @@ interface DetailPaneProps {
   readonly onClearDisabled: () => void;
   /** Opens the full interactive zoomable dependency graph explorer. */
   readonly onOpenFullGraph: () => void;
+  /** Opens the free-form Compass & Straightedge Sandbox. */
+  readonly onOpenSandbox: () => void;
 }
 
 const KIND_LABELS: Readonly<Record<EuclidElement['kind'], string>> = {
@@ -54,6 +56,7 @@ export function DetailPane({
   onToggleDisabled,
   onClearDisabled,
   onOpenFullGraph,
+  onOpenSandbox,
 }: DetailPaneProps) {
   if (!selectedElement) {
     const postulates = overview.elements.filter((el) => el.kind === 'postulate');
@@ -117,6 +120,13 @@ export function DetailPane({
                 onClick={onOpenFullGraph}
               >
                 Open Full Dependency Graph (81 nodes)
+              </button>
+              <button
+                type="button"
+                className="impact-test-btn"
+                onClick={onOpenSandbox}
+              >
+                Open Compass &amp; Straightedge Sandbox
               </button>
               <button
                 type="button"
