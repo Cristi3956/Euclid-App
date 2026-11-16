@@ -30,14 +30,39 @@ export type {
 } from './graph-layout';
 export {
   buildDependencyGraph,
+  buildLineageSubgraph,
   computeDisabledImpact,
   filterElements,
+  findShortestDependencyPath,
   getAncestors,
   getDescendants,
   getElementById,
   getGraphLayers,
 } from './dag';
 export type { DependencyGraph, DisabledImpactReport, GraphLayer } from './dag';
+export {
+  addSandboxCircle,
+  addSandboxLine,
+  addSandboxMidpoint,
+  addSandboxPoint,
+  addSandboxSegment,
+  createEmptySandbox,
+  createI1SandboxPreset,
+  formatSandboxLabel,
+  intersectSandboxCurves,
+  measureSandboxAngle,
+  measureSandboxDistance,
+} from './sandbox';
+export type {
+  SandboxCircle,
+  SandboxCurveRef,
+  SandboxLine,
+  SandboxMeasurement,
+  SandboxPoint,
+  SandboxSegment,
+  SandboxState,
+  SandboxTool,
+} from './sandbox';
 export {
   fail,
   ok,

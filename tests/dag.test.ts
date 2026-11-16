@@ -3,7 +3,9 @@ import * as dataModule from '../src/data';
 import type { EuclidElement } from '../src/data';
 import {
   buildDependencyGraph,
+  buildLineageSubgraph,
   filterElements,
+  findShortestDependencyPath,
   getAncestors,
   getDescendants,
   getElementById,
@@ -194,6 +196,61 @@ describe('Catalog filtering', () => {
     expect(filterElements(elements, '', 'bogus')).toMatchObject({
       ok: false,
       code: 'INVALID_KIND_FILTER',
+    });
+  });
+});
+
+describe('Shortest dependency path finder and lineage subgraph', () => {
+  it('finds shortest directed paths and handles self, invalid, and unreachable pairs', () => {
+    const graphRes = buildDependencyGraph(dataModule.loadCatalogSnapshot().elements);
+    expect(graphRes.ok).toBe(true);
+    if (!graphRes.ok) return;
+    const graph = graphRes.value;
+
+    const selfPath = findShortestDependencyPath(graph, 'prop-I-1', 'prop-I-1');
+    expect(selfPath).toEqual({ ok: true, value: ['prop-I-1'] });
+
+    const defToPyth = findShortestDependencyPath(graph, 'def-1', 'prop-I-47');
+    expect(defToPyth.ok).toBe(true);
+    if (defToPyth.ok) {
+      expect(defToPyth.value[0]).toBe('def-1');
+      expect(defToPyth.value[defToPyth.value.length - 1]).toBe('prop-I-47');
+      expect(defToPyth.value.length).toBeGreaterThanOrEqual(3);
+    }
+
+    expect(findShortestDependencyPath(graph, 'prop-I-47', 'def-1')).toMatchObject({
+      ok: false,
+      code: 'PATH_NOT_FOUND',
+    });
+    expect(findShortestDependencyPath(graph, 'bad', 'def-1')).toMatchObject({
+      ok: false,
+      code: 'INVALID_ELEMENT_ID',
+    });
+    expect(findShortestDependencyPath(graph, 'def-1', 'prop-I-99')).toMatchObject({
+      ok: false,
+      code: 'NOT_FOUND',
+    });
+  });
+
+  it('builds a clean self-contained lineage subgraph for Prop. I.47', () => {
+    const graphRes = buildDependencyGraph(dataModule.loadCatalogSnapshot().elements);
+    expect(graphRes.ok).toBe(true);
+    if (!graphRes.ok) return;
+    const graph = graphRes.value;
+
+    const lineage = buildLineageSubgraph(graph, 'prop-I-47');
+    expect(lineage.ok).toBe(true);
+    if (lineage.ok) {
+      expect(lineage.value.nodesById.has('prop-I-47')).toBe(true);
+      expect(lineage.value.nodesById.has('post-5')).toBe(true);
+      expect(lineage.value.nodesById.has('def-1')).toBe(true);
+      expect(lineage.value.nodesById.has('prop-I-48')).toBe(false);
+      expect(lineage.value.nodesById.size).toBeLessThan(81);
+    }
+
+    expect(buildLineageSubgraph(graph, 'prop-I-99')).toMatchObject({
+      ok: false,
+      code: 'NOT_FOUND',
     });
   });
 });

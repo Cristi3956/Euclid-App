@@ -388,3 +388,90 @@ export function computeDisabledImpact(
     totalPropositions,
   });
 }
+
+/**
+ * Finds the shortest directed prerequisite path from `rawFromId` to `rawToId`
+ * using breadth-first search (BFS) along `dependents` edges.
+ *
+ * @param graph - Validated dependency graph.
+ * @param rawFromId - Starting ancestor entry identifier.
+ * @param rawToId - Target descendant entry identifier.
+ * @returns Ordered array `[fromId, ..., toId]` or a structured validation failure.
+ */
+export function findShortestDependencyPath(
+  graph: DependencyGraph,
+  rawFromId: unknown,
+  rawToId: unknown,
+): ValidationResult<readonly string[]> {
+  const fromCheck = getElementById(graph, rawFromId);
+  if (!fromCheck.ok) return fromCheck;
+  const toCheck = getElementById(graph, rawToId);
+  if (!toCheck.ok) return toCheck;
+
+  const startId = fromCheck.value.id;
+  const endId = toCheck.value.id;
+
+  if (startId === endId) {
+    return ok(Object.freeze([startId]));
+  }
+
+  const visited = new Set<string>([startId]);
+  const parent = new Map<string, string>();
+  const queue: string[] = [startId];
+  let cursor = 0;
+
+  while (cursor < queue.length) {
+    const currentId = queue[cursor]!;
+    cursor += 1;
+
+    for (const nextId of graph.dependents.get(currentId)!) {
+      if (visited.has(nextId)) continue;
+      visited.add(nextId);
+      parent.set(nextId, currentId);
+      if (nextId === endId) {
+        const path: string[] = [endId];
+        let step = currentId;
+        while (step !== startId) {
+          path.push(step);
+          step = parent.get(step)!;
+        }
+        path.push(startId);
+        path.reverse();
+        return ok(Object.freeze(path));
+      }
+      queue.push(nextId);
+    }
+  }
+
+  return fail(
+    'PATH_NOT_FOUND',
+    `No directed dependency path exists from "${startId}" to "${endId}".`,
+  );
+}
+
+/**
+ * Extracts a self-contained lineage subgraph containing ONLY `rawRootId`
+ * and all of its transitive prerequisites (used by "Isolate Lineage" mode).
+ *
+ * @param graph - Full validated dependency graph.
+ * @param rawRootId - Target entry identifier whose prerequisite tree should be isolated.
+ * @returns Standalone validated {@link DependencyGraph} containing only that lineage.
+ */
+export function buildLineageSubgraph(
+  graph: DependencyGraph,
+  rawRootId: unknown,
+): ValidationResult<DependencyGraph> {
+  const ancestorsRes = getAncestors(graph, rawRootId);
+  if (!ancestorsRes.ok) return ancestorsRes;
+
+  const rootId = (getElementById(graph, rawRootId) as { value: EuclidElement }).value.id;
+  const keepIds = new Set<string>([...ancestorsRes.value, rootId]);
+
+  const subset: EuclidElement[] = [];
+  for (const id of graph.topologicalOrder) {
+    if (keepIds.has(id)) {
+      subset.push(graph.nodesById.get(id)!);
+    }
+  }
+  return buildDependencyGraph(subset);
+}
