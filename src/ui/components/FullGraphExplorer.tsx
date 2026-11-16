@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getProofScript, type EuclidElement } from '../../data';
 import {
+  buildLineageSubgraph,
   clampGraphZoom,
   computeFitTransform,
   computeFullGraphLayout,
   computeInitialTransform,
   DEFAULT_GRAPH_ZOOM,
   executeProofUpTo,
+  findShortestDependencyPath,
   getAncestors,
   getDescendants,
   GRAPH_TITLE_LINE_HEIGHT,
@@ -69,12 +71,8 @@ function kindBadgeFill(kind: EuclidElement['kind']): string {
 }
 
 /**
- * Pure-vector SVG Book I Dependency Graph Explorer displaying all 81 entries
- * with crisp scalable thumbnails, adaptive wrapped-title cards, wheel/button zoom,
- * pointer drag panning, smart edge highlighting, and cascading Impact Mode.
- *
- * Uses an SVG `viewBox` (zero CSS `transform: scale()` bitmap caching) so text
- * and geometry stay razor-sharp at any zoom level.
+ * Pure-vector SVG Book I Dependency Graph Explorer supporting pan/zoom,
+ * cascading Impact Mode, Isolate Lineage subgraph view, and Shortest Path Finder.
  */
 export function FullGraphExplorer({
   graph,
@@ -96,6 +94,11 @@ export function FullGraphExplorer({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [impactMode, setImpactMode] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isolatedRootId, setIsolatedRootId] = useState<string | null>(null);
+  const [isolateMode, setIsolateMode] = useState(false);
+  const [showPathBar, setShowPathBar] = useState(false);
+  const [pathFromId, setPathFromId] = useState('def-1');
+  const [pathToId, setPathToId] = useState('prop-I-47');
   const [panState, setPanState] = useState<{
     startX: number;
     startY: number;
@@ -104,7 +107,42 @@ export function FullGraphExplorer({
     moved: boolean;
   } | null>(null);
 
-  const layout = useMemo(() => computeFullGraphLayout(graph), [graph]);
+  const orderedElements = useMemo(
+    () =>
+      graph.topologicalOrder
+        .map((id) => graph.nodesById.get(id)!)
+        .sort((a, b) => a.kind.localeCompare(b.kind) || a.number - b.number),
+    [graph],
+  );
+
+  // Use isolated lineage subgraph when active; otherwise full 81-node graph.
+  const activeGraph = useMemo(() => {
+    if (!isolatedRootId) return graph;
+    const sub = buildLineageSubgraph(graph, isolatedRootId);
+    return sub.ok ? sub.value : graph;
+  }, [graph, isolatedRootId]);
+
+  const layout = useMemo(() => computeFullGraphLayout(activeGraph), [activeGraph]);
+
+  // Compute shortest dependency path when Path Finder bar is open.
+  const pathResult = useMemo(() => {
+    if (!showPathBar) return null;
+    return findShortestDependencyPath(activeGraph, pathFromId, pathToId);
+  }, [activeGraph, showPathBar, pathFromId, pathToId]);
+
+  const { pathNodeSet, pathEdgeSet } = useMemo(() => {
+    const nodes = new Set<string>();
+    const edges = new Set<string>();
+    if (pathResult && pathResult.ok) {
+      for (let i = 0; i < pathResult.value.length; i += 1) {
+        nodes.add(pathResult.value[i]!);
+        if (i > 0) {
+          edges.add(`${pathResult.value[i - 1]!}-${pathResult.value[i]!}`);
+        }
+      }
+    }
+    return { pathNodeSet: nodes, pathEdgeSet: edges };
+  }, [pathResult]);
 
   // Precompute static final-step geometric scenes once for all 81 entries.
   const thumbnails = useMemo(() => {
@@ -120,7 +158,6 @@ export function FullGraphExplorer({
     return map;
   }, [graph.topologicalOrder]);
 
-  // Keep viewportSize synchronized accurately with container resizing / fullscreen toggle.
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return undefined;
@@ -151,6 +188,19 @@ export function FullGraphExplorer({
     );
   }, [layout.width, layout.height, viewportSize.width, viewportSize.height]);
 
+  // Auto-fit cleanly whenever user enters or exits Isolate Lineage mode.
+  useEffect(() => {
+    if (!initialized) return;
+    if (isolatedRootId) {
+      setTransform(
+        computeFitTransform(layout.width, layout.height, viewportSize.width, viewportSize.height),
+      );
+    } else {
+      setTransform(computeInitialTransform(layout.width, viewportSize.width, DEFAULT_GRAPH_ZOOM));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isolatedRootId]);
+
   const setCenteredZoom = useCallback(
     (zoomLevel: number) => {
       setTransform(computeInitialTransform(layout.width, viewportSize.width, zoomLevel));
@@ -158,34 +208,35 @@ export function FullGraphExplorer({
     [layout.width, viewportSize.width],
   );
 
-  // Escape exits fullscreen first, otherwise closes the graph explorer.
+  // Escape exits modes cleanly in priority order: Fullscreen -> Isolate -> Close.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         if (isFullscreen) setIsFullscreen(false);
+        else if (isolatedRootId) setIsolatedRootId(null);
         else onClose();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isFullscreen, onClose]);
+  }, [isFullscreen, isolatedRootId, onClose]);
 
   const focusId = hoveredId ?? selectedId;
 
   const { focusAncestors, focusDescendants } = useMemo(() => {
-    if (!focusId) {
+    if (!focusId || !activeGraph.nodesById.has(focusId)) {
       return {
         focusAncestors: new Set<string>(),
         focusDescendants: new Set<string>(),
       };
     }
-    const anc = getAncestors(graph, focusId);
-    const desc = getDescendants(graph, focusId);
+    const anc = getAncestors(activeGraph, focusId);
+    const desc = getDescendants(activeGraph, focusId);
     return {
       focusAncestors: new Set(anc.ok ? anc.value : []),
       focusDescendants: new Set(desc.ok ? desc.value : []),
     };
-  }, [graph, focusId]);
+  }, [activeGraph, focusId]);
 
   const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
     event.preventDefault();
@@ -249,21 +300,26 @@ export function FullGraphExplorer({
 
   const stopPan = () => setPanState(null);
 
-  // Convert pan/zoom transform into exact SVG viewBox coordinates (pure vector rendering!).
   const vbX = -transform.x / transform.zoom;
   const vbY = -transform.y / transform.zoom;
   const vbW = viewportSize.width / transform.zoom;
   const vbH = viewportSize.height / transform.zoom;
 
+  const hasActivePath = pathResult !== null && pathResult.ok;
+
   return (
     <section
-      className={`full-graph${isFullscreen ? ' full-graph--fullscreen' : ''}`}
+      className={`full-graph${showPathBar ? ' full-graph--with-path' : ''}${isFullscreen ? ' full-graph--fullscreen' : ''}`}
       aria-label="Full Book I dependency graph explorer"
     >
       {/* Toolbar */}
       <div className="full-graph__toolbar">
         <div className="full-graph__toolbar-group">
-          <h2 className="full-graph__title">Book I Dependency Graph</h2>
+          <h2 className="full-graph__title">
+            {isolatedRootId
+              ? `Lineage: ${graph.nodesById.get(isolatedRootId)?.code ?? isolatedRootId}`
+              : 'Book I Dependency Graph'}
+          </h2>
           <span className="full-graph__stats">
             {layout.nodes.length} nodes · {layout.edges.length} edges
           </span>
@@ -272,8 +328,41 @@ export function FullGraphExplorer({
         <div className="full-graph__toolbar-group">
           <button
             type="button"
+            className={`graph-tool-btn${isolateMode || isolatedRootId ? ' graph-tool-btn--active' : ''}`}
+            onClick={() => {
+              if (isolatedRootId) {
+                setIsolatedRootId(null);
+                setIsolateMode(false);
+              } else {
+                setImpactMode(false);
+                setIsolateMode((prev) => !prev);
+              }
+            }}
+            title="Isolate a proposition's complete prerequisite lineage tree"
+          >
+            {isolatedRootId
+              ? '✕ Exit Lineage'
+              : isolateMode
+                ? 'Isolate: Click Node'
+                : 'Isolate Lineage'}
+          </button>
+
+          <button
+            type="button"
+            className={`graph-tool-btn${showPathBar ? ' graph-tool-btn--active' : ''}`}
+            onClick={() => setShowPathBar((prev) => !prev)}
+            title="Find the shortest directed dependency chain between any two entries"
+          >
+            Path Finder
+          </button>
+
+          <button
+            type="button"
             className={`graph-tool-btn${impactMode ? ' graph-tool-btn--danger' : ''}`}
-            onClick={() => setImpactMode((prev) => !prev)}
+            onClick={() => {
+              setIsolateMode(false);
+              setImpactMode((prev) => !prev);
+            }}
             title="When enabled, clicking any node disables or re-enables it to inspect cascading breaks"
           >
             {impactMode ? '⊘ Impact Mode: ON' : '⊘ Impact Mode'}
@@ -322,6 +411,44 @@ export function FullGraphExplorer({
         </div>
       </div>
 
+      {/* Optional Shortest Dependency Path Finder bar */}
+      {showPathBar && (
+        <div className="path-finder-bar" role="region" aria-label="Shortest dependency path finder">
+          <label className="path-finder-bar__field">
+            <span>From:</span>
+            <select value={pathFromId} onChange={(event) => setPathFromId(event.target.value)}>
+              {orderedElements.map((el) => (
+                <option key={el.id} value={el.id}>
+                  {el.code} — {el.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="path-finder-bar__field">
+            <span>To:</span>
+            <select value={pathToId} onChange={(event) => setPathToId(event.target.value)}>
+              {orderedElements.map((el) => (
+                <option key={el.id} value={el.id}>
+                  {el.code} — {el.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="path-finder-bar__result">
+            {pathResult?.ok ? (
+              <span className="path-pill">
+                <strong>{pathResult.value.length - 1} steps:</strong>{' '}
+                {pathResult.value.map((id) => graph.nodesById.get(id)?.code ?? id).join(' → ')}
+              </span>
+            ) : (
+              <span className="path-pill path-pill--none">
+                {pathResult?.message ?? 'No directed path found.'}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Pure vector SVG pan/zoom viewport */}
       <div
         ref={viewportRef}
@@ -340,7 +467,7 @@ export function FullGraphExplorer({
           viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`}
           preserveAspectRatio="xMidYMid meet"
           role="img"
-          aria-label="Vector Book I dependency graph with 81 nodes and 273 directed edges"
+          aria-label={`Vector Book I dependency graph with ${layout.nodes.length} nodes and ${layout.edges.length} directed edges`}
         >
           {/* Layer divider bands and left margin labels */}
           {layout.layers.map((band) => (
@@ -354,11 +481,7 @@ export function FullGraphExplorer({
                 strokeWidth={1.2}
                 strokeDasharray="6 6"
               />
-              <text
-                x={18}
-                y={band.y + 4}
-                className="svg-layer-label"
-              >
+              <text x={18} y={band.y + 4} className="svg-layer-label">
                 L{band.depth}{band.depth === 0 ? ' · Roots' : ''}
               </text>
             </g>
@@ -369,7 +492,9 @@ export function FullGraphExplorer({
             {layout.edges.map((edge) => {
               const midY = (edge.y1 + edge.y2) / 2;
               const d = `M ${edge.x1} ${edge.y1} C ${edge.x1} ${midY}, ${edge.x2} ${midY}, ${edge.x2} ${edge.y2}`;
+              const edgeKey = `${edge.fromId}-${edge.toId}`;
 
+              const isPathEdge = hasActivePath && pathEdgeSet.has(edgeKey);
               const isBrokenEdge =
                 impact.disabledIds.has(edge.fromId) ||
                 impact.brokenIds.has(edge.fromId) ||
@@ -386,22 +511,25 @@ export function FullGraphExplorer({
                   (focusDescendants.has(edge.fromId) && focusDescendants.has(edge.toId)));
 
               let cls = 'graph-edge';
-              if (isBrokenEdge) cls += ' graph-edge--broken';
+              if (isPathEdge) cls += ' graph-edge--path';
+              else if (isBrokenEdge) cls += ' graph-edge--broken';
+              else if (hasActivePath) cls += ' graph-edge--dim';
               else if (isIncomingToFocus) cls += ' graph-edge--ancestor';
               else if (isOutgoingFromFocus) cls += ' graph-edge--descendant';
               else if (focusId !== null) cls += ' graph-edge--dim';
 
-              return <path key={`${edge.fromId}-${edge.toId}`} d={d} className={cls} />;
+              return <path key={edgeKey} d={d} className={cls} />;
             })}
           </g>
 
           {/* Pure vector node cards with adaptive wrapped-title heights */}
           <g className="svg-nodes-layer">
             {layout.nodes.map((node) => {
-              const element = graph.nodesById.get(node.id)!;
+              const element = activeGraph.nodesById.get(node.id)!;
               const thumb = thumbnails.get(node.id);
               const isDisabled = impact.disabledIds.has(node.id);
               const isBroken = impact.brokenIds.has(node.id);
+              const isPathNode = hasActivePath && pathNodeSet.has(node.id);
               const isFocused = node.id === focusId;
               const isAncestor = focusId !== null && !isFocused && focusAncestors.has(node.id);
               const isDescendant = focusId !== null && !isFocused && focusDescendants.has(node.id);
@@ -419,7 +547,11 @@ export function FullGraphExplorer({
               let cardFill = 'var(--parchment-light)';
               let opacity = 1;
 
-              if (isDisabled) {
+              if (isPathNode) {
+                strokeColor = 'var(--svg-teal)';
+                strokeWidth = 3;
+                cardFill = 'var(--surface-card-active)';
+              } else if (isDisabled) {
                 strokeColor = 'var(--svg-crimson)';
                 strokeWidth = 2.6;
                 cardFill = 'var(--card-broken-bg)';
@@ -429,6 +561,8 @@ export function FullGraphExplorer({
                 dashArray = '6 4';
                 cardFill = 'var(--card-broken-bg)';
                 opacity = 0.92;
+              } else if (hasActivePath) {
+                opacity = 0.34;
               } else if (isFocused) {
                 strokeColor = 'var(--svg-accent)';
                 strokeWidth = 2.8;
@@ -447,7 +581,10 @@ export function FullGraphExplorer({
 
               const handleNodeClick = () => {
                 if (impactMode) onToggleDisabled(element.id);
-                else onSelectElement(element.id);
+                else if (isolateMode) {
+                  setIsolatedRootId(element.id);
+                  setIsolateMode(false);
+                } else onSelectElement(element.id);
               };
 
               const badgeW = Math.max(54, element.code.length * 6.8 + 12);
@@ -463,7 +600,6 @@ export function FullGraphExplorer({
                   onMouseEnter={() => setHoveredId(node.id)}
                   onMouseLeave={() => setHoveredId((prev) => (prev === node.id ? null : prev))}
                 >
-                  {/* Card outer frame */}
                   <rect
                     x={node.x}
                     y={node.y}
@@ -478,7 +614,6 @@ export function FullGraphExplorer({
                     className="svg-node-hit"
                   />
 
-                  {/* Code badge pill */}
                   <rect
                     x={node.x + pad}
                     y={node.y + pad}
@@ -538,7 +673,6 @@ export function FullGraphExplorer({
                     </text>
                   </g>
 
-                  {/* Nested crisp vector thumbnail frame */}
                   <rect
                     x={node.x + pad}
                     y={thumbY}
@@ -631,7 +765,6 @@ export function FullGraphExplorer({
                     );
                   })()}
 
-                  {/* Full wrapped title — zero truncation */}
                   <text
                     x={node.x + node.width / 2}
                     y={titleStartY}
@@ -660,11 +793,14 @@ export function FullGraphExplorer({
       <div className="full-graph__legend">
         <span><i className="legend-swatch legend-swatch--ancestor" /> Prerequisites</span>
         <span><i className="legend-swatch legend-swatch--descendant" /> Dependents</span>
+        <span><i className="legend-swatch legend-swatch--path" /> Shortest Path</span>
         <span><i className="legend-swatch legend-swatch--broken" /> Disabled / Broken</span>
         <span className="full-graph__hint">
-          {impactMode
-            ? 'Impact Mode: click any node to disable/re-enable · Drag background to pan · Scroll to zoom'
-            : 'Click node to open proof · Click ⊘ to break an axiom · Drag to pan · Scroll to zoom'}
+          {isolateMode
+            ? 'Click any node to isolate its full prerequisite lineage'
+            : impactMode
+              ? 'Impact Mode: click any node to disable/re-enable'
+              : 'Click node to open proof · Drag to pan · Scroll to zoom'}
         </span>
       </div>
     </section>
